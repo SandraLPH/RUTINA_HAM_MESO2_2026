@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAM – Mesociclo 2 · 2026</title>
+
+<style>
+  :root {
+    --bg: #0c0c0c;
+    --surface: #181818;
+    --surface2: #242424;
+    --border: #3a3a3a;
+    --accent: #BFFF00;
+    --accent2: #FF0033;
+    --accent3: #00CFFF;
+    --text: #FFFFFF;
+    --muted: #8A8A8A;
+    --danger: #FF0033;
+    --warn: #FFAA00;
+    --success: #00FF7F;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 0;
+    padding: 0 24px; height: 56px;
+  }
+  .nav-logo {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif;
+    font-size: 22px; letter-spacing: 3px;
+    color: var(--accent); margin-right: 32px;
+    white-space: nowrap;
+  }
+  .nav-logo span { color: var(--muted); }
+  .nav-tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
+  .nav-tab {
+    padding: 6px 18px; border-radius: 6px; border: none;
+    background: transparent; color: var(--muted);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; white-space: nowrap; transition: all .2s;
+  }
+  .nav-tab:hover { color: var(--text); background: var(--surface2); }
+  .nav-tab.active { background: var(--accent); color: #000; font-weight: 700; letter-spacing:.3px; }
+  .athlete-chip {
+    margin-left: auto; padding: 5px 14px;
+    border: 1px solid var(--border); border-radius: 20px;
+    font-size: 12px; color: var(--muted); white-space: nowrap;
+  }
+  .athlete-chip b { color: var(--accent); }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 32px 24px; max-width: 1400px; margin: 0 auto; }
+  .page.active { display: block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── HERO ── */
+  .hero {
+    display: grid; grid-template-columns: 1fr 340px; gap: 32px;
+    margin-bottom: 40px; align-items: start;
+  }
+  .hero-title {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif;
+    font-size: clamp(48px, 8vw, 88px);
+    line-height: .9; letter-spacing: 2px;
+  }
+  .hero-title .line2 { color: var(--accent); display: block; }
+  .hero-title .line3 { color: var(--muted); font-size: 40%; display: block; letter-spacing: 8px; margin-top: 8px; }
+  .hero-meta { display: flex; gap: 24px; margin-top: 20px; }
+  .meta-pill {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border: 1px solid var(--border);
+    border-radius: 40px; font-size: 13px; color: var(--muted);
+  }
+  .meta-pill b { color: var(--text); }
+  .meta-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+  /* ── WEEK CARDS ── */
+  .weeks-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; }
+  .week-card {
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; cursor: pointer; transition: all .2s;
+    position: relative; overflow: hidden;
+  }
+  .week-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    transition: opacity .2s;
+  }
+  .week-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .week-card.active-week { border-color: var(--accent); background: rgba(191,255,0,.04); }
+  .wk-num {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif;
+    font-size: 36px; color: var(--muted); line-height: 1;
+  }
+  .week-card.active-week .wk-num { color: var(--accent); }
+  .wk-phase {
+    font-size: 10px; font-weight: 600; letter-spacing: 2px;
+    text-transform: uppercase; margin: 6px 0 2px;
+  }
+  .wk-rpe {
+    font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; gap: 6px; margin-top: 8px;
+  }
+  .rpe-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--border); }
+  .rpe-fill { height: 100%; border-radius: 2px; }
+
+  /* Phase colors */
+  .phase-adapt .wk-phase { color: var(--accent3); }
+  .phase-adapt::before { background: var(--accent3); opacity: .6; }
+  .phase-prog .wk-phase { color: var(--accent); }
+  .phase-prog::before { background: var(--accent); opacity: .6; }
+  .phase-int .wk-phase { color: var(--accent2); }
+  .phase-int::before { background: var(--accent2); opacity: .6; }
+  .phase-deload .wk-phase { color: var(--muted); }
+  .phase-deload::before { background: var(--muted); opacity: .6; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif;
+    font-size: 13px; letter-spacing: 4px;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 16px; display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── OBJECTIVES / INFO CARDS ── */
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+  .info-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    background: var(--surface);
+  }
+  .info-card h3 { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .info-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .info-card li {
+    font-size: 13px; color: var(--text); padding-left: 16px; position: relative;
+    line-height: 1.4;
+  }
+  .info-card li::before {
+    content: '→'; position: absolute; left: 0;
+    color: var(--accent); font-size: 12px;
+  }
+
+  /* ── ROUTINE PAGE ── */
+  .filter-bar {
+    display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; align-items: center;
+  }
+  .filter-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+  .filter-group { display: flex; gap: 6px; }
+  .filter-btn {
+    padding: 7px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .15s;
+  }
+  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+  .filter-btn.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+  .filter-divider { width: 1px; height: 32px; background: var(--border); }
+
+  .routine-table-wrap {
+    border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--surface2); }
+  th {
+    padding: 12px 16px; font-size: 10px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+    text-align: left; border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr {
+    border-bottom: 1px solid rgba(37,37,53,.6);
+    transition: background .15s;
+  }
+  tbody tr:hover { background: var(--surface2); }
+  tbody tr:last-child { border-bottom: none; }
+  td { padding: 11px 16px; font-size: 13px; vertical-align: middle; }
+
+  .muscle-badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 10px; border-radius: 20px;
+    font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .series-badge {
+    font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 13px;
+    color: var(--accent); font-weight: 500;
+  }
+  .rpe-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 24px; border-radius: 6px;
+    font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12px; font-weight: 600;
+  }
+  .method-tag {
+    font-size: 11px; color: var(--muted); background: var(--surface2);
+    padding: 2px 8px; border-radius: 4px; white-space: nowrap;
+  }
+  .cue-text { font-size: 12px; color: var(--text); }
+  .rec-text { font-size: 12px; color: var(--muted); }
+  .change-badge {
+    font-size: 11px; padding: 2px 8px; border-radius: 4px;
+    font-weight: 600; white-space: nowrap;
+  }
+  .rest-chip {
+    font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 12px;
+    color: var(--muted); white-space: nowrap;
+  }
+
+  /* ── DAY CARDS (workout view) ── */
+  .day-selector { display: flex; gap: 12px; margin-bottom: 28px; }
+  .day-btn {
+    flex: 1; padding: 16px 20px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface);
+    cursor: pointer; text-align: left; transition: all .2s;
+  }
+  .day-btn:hover, .day-btn.active { border-color: var(--accent); }
+  .day-btn.active { background: rgba(191,255,0,.06); }
+  .day-btn-num {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif;
+    font-size: 28px; color: var(--muted); line-height: 1;
+  }
+  .day-btn.active .day-btn-num { color: var(--accent); }
+  .day-btn-focus {
+    font-size: 12px; color: var(--text); margin-top: 4px; font-weight: 500;
+  }
+  .day-btn-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .exercise-grid { display: grid; gap: 12px; }
+  .ex-card {
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; background: var(--surface);
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 12px; transition: border-color .2s;
+  }
+  .ex-card:hover { border-color: rgba(191,255,0,.3); }
+  .ex-name { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .ex-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .ex-body { }
+  .ex-right {
+    display: flex; flex-direction: column;
+    align-items: flex-end; gap: 10px; min-width: 90px;
+  }
+  .ex-cues {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 20px;
+  }
+  .ex-cue-block { }
+  .ex-cue-label { font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+  .ex-cue-val { font-size: 13px; color: var(--text); }
+
+  /* Stress indicator */
+  .stress-dot {
+    width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+  }
+  .stress-low { background: var(--success); }
+  .stress-mid { background: var(--warn); }
+  .stress-high { background: var(--danger); }
+
+  /* ── METHODS PAGE ── */
+  .methods-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .method-card {
+    border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; background: var(--surface);
+    position: relative; overflow: hidden;
+  }
+  .method-card::after {
+    content: attr(data-num);
+    position: absolute; right: 20px; top: 16px;
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif;
+    font-size: 64px; color: rgba(191,255,0,.03);
+    line-height: 1;
+  }
+  .method-card h3 {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif; font-size: 22px;
+    letter-spacing: 2px; color: var(--accent); margin-bottom: 8px;
+  }
+  .method-card p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 12px; }
+  .method-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .method-tag2 {
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600;
+    background: rgba(191,255,0,.1); color: var(--accent); border: 1px solid rgba(191,255,0,.2);
+  }
+  .method-exercises { margin-top: 12px; }
+  .method-exercises span {
+    display: inline-block; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 3px 10px; font-size: 11px; color: var(--text); margin: 3px 3px 0 0;
+  }
+  .method-struct {
+    background: var(--surface2); border-radius: 8px; padding: 12px 16px;
+    font-size: 12px; color: var(--muted); line-height: 1.8;
+    margin-top: 12px; border-left: 3px solid var(--accent);
+  }
+
+  /* ── PROGRESS PAGE ── */
+  .progress-intro {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 32px;
+  }
+  .stat-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    background: var(--surface); text-align: center;
+  }
+  .stat-num {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif; font-size: 48px;
+    color: var(--accent); line-height: 1;
+  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; letter-spacing: 1px; }
+
+  .phase-timeline {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    margin-bottom: 32px;
+  }
+  .timeline-cell {
+    padding: 16px; border-right: 1px solid var(--border);
+    text-align: center; background: var(--surface);
+  }
+  .timeline-cell:last-child { border-right: none; }
+  .tc-week {
+    font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 10px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 2px;
+  }
+  .tc-phase {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif; font-size: 16px;
+    letter-spacing: 1px; margin: 8px 0 6px;
+  }
+  .tc-rpe { font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 20px; font-weight: 500; }
+  .tc-desc { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  .principles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .principle-card {
+    border: 1px solid var(--border); border-radius: 12px; padding: 20px;
+    background: var(--surface); display: flex; gap: 16px; align-items: flex-start;
+  }
+  .principle-icon {
+    width: 40px; height: 40px; border-radius: 10px; background: rgba(191,255,0,.1);
+    border: 1px solid rgba(191,255,0,.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .principle-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .principle-card p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  /* ── TIMER ── */
+  .timer-fab {
+    position: fixed; bottom: 24px; right: 24px;
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--accent); color: #000;
+    border: none; cursor: pointer; font-size: 24px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 8px 32px rgba(191,255,0,.4);
+    z-index: 200; transition: transform .2s, box-shadow .2s;
+  }
+  .timer-fab:hover { transform: scale(1.1); box-shadow: 0 12px 40px rgba(191,255,0,.5); }
+  .timer-modal {
+    position: fixed; bottom: 100px; right: 24px;
+    background: var(--surface2); border: 1px solid var(--accent);
+    border-radius: 20px; padding: 24px 28px;
+    z-index: 199; display: none; min-width: 200px;
+    box-shadow: 0 16px 48px rgba(0,0,0,.5);
+    text-align: center;
+  }
+  .timer-modal.open { display: block; animation: fadeIn .2s ease; }
+  .timer-display {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif; font-size: 64px;
+    color: var(--accent); line-height: 1; margin: 8px 0;
+  }
+  .timer-label { font-size: 11px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .timer-btns { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
+  .timer-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px;
+    cursor: pointer; transition: all .15s;
+  }
+  .timer-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .timer-presets { display: flex; gap: 6px; justify-content: center; margin-top: 12px; }
+  .timer-preset {
+    padding: 5px 12px; border-radius: 6px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--muted); font-size: 12px; cursor: pointer; transition: all .15s;
+  }
+  .timer-preset:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── LOAD INPUT ── */
+  .load-input {
+    width: 72px; padding: 5px 8px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 7px; color: var(--accent);
+    font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 13px; font-weight: 500;
+    text-align: center; outline: none; transition: border-color .15s;
+    -moz-appearance: textfield;
+  }
+  .load-input::-webkit-inner-spin-button,
+  .load-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .load-input:focus { border-color: var(--accent); background: rgba(191,255,0,.06); }
+  .load-input.saved { border-color: var(--success); color: var(--success); }
+  .load-input::placeholder { color: var(--muted); font-size: 11px; }
+  .load-wrap {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .load-unit { font-size: 9px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; }
+
+  /* card load input */
+  .card-load-wrap {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 3px;
+    margin-top: 4px;
+  }
+  .card-load-input {
+    width: 80px; padding: 6px 10px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--accent);
+    font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace; font-size: 15px; font-weight: 600;
+    text-align: center; outline: none; transition: all .15s;
+    -moz-appearance: textfield;
+  }
+  .card-load-input::-webkit-inner-spin-button,
+  .card-load-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .card-load-input:focus { border-color: var(--accent); background: rgba(191,255,0,.08); box-shadow: 0 0 0 3px rgba(191,255,0,.1); }
+  .card-load-input.saved { border-color: var(--success); color: var(--success); }
+  .card-load-input::placeholder { color: var(--muted); font-size: 12px; }
+  .card-load-label { font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  @media(max-width:768px){
+    /* ── NAV ── */
+    nav { padding:0 8px; height:auto; min-height:50px; flex-wrap:wrap; gap:0; padding-top:6px; padding-bottom:6px; }
+    .nav-logo { font-size:16px; margin-right:10px; letter-spacing:2px; }
+    .nav-tabs { gap:2px; overflow-x:auto; -webkit-overflow-scrolling:touch; flex-wrap:nowrap; width:100%; scrollbar-width:none; }
+    .nav-tabs::-webkit-scrollbar { display:none; }
+    .nav-tab { padding:5px 10px; font-size:11px; border-radius:5px; }
+    .athlete-chip { display:none; }
+
+    /* ── PAGES ── */
+    .page { padding:14px 10px; }
+
+    /* ── HERO ── */
+    .hero { grid-template-columns:1fr; gap:14px; margin-bottom:20px; }
+    .hero-title { font-size:clamp(32px,10vw,56px); }
+
+    /* ── GRIDS ── */
+    .weeks-grid { grid-template-columns:repeat(2,1fr); gap:8px; }
+    .info-grid, .methods-grid, .progress-intro, .principles-grid { grid-template-columns:1fr; }
+    .stat-grid { grid-template-columns:repeat(2,1fr); gap:8px; }
+    .phase-timeline { grid-template-columns:repeat(2,1fr); }
+    .tracking-grid { grid-template-columns:repeat(2,1fr); gap:8px; }
+    .calendar-grid { grid-template-columns:repeat(3,1fr); gap:8px; }
+
+    /* ── FILTER BAR ── */
+    .filter-bar { gap:6px; flex-wrap:wrap; }
+    .filter-group { gap:4px; overflow-x:auto; flex-wrap:nowrap; -webkit-overflow-scrolling:touch; scrollbar-width:none; max-width:100%; }
+    .filter-group::-webkit-scrollbar { display:none; }
+    .filter-btn { padding:5px 10px; font-size:11px; white-space:nowrap; }
+
+    /* ── ROUTINE TABLE ── */
+    .routine-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    table { min-width:620px; }
+    th, td { padding:7px 8px; font-size:11px; }
+    .load-input { width:54px; font-size:11px; padding:4px 6px; }
+
+    /* ── DAY SELECTOR ── */
+    .day-selector { flex-direction:column; gap:8px; }
+
+    /* ── EXERCISE CARDS ── */
+    .ex-card { grid-template-columns:1fr; gap:12px; padding:14px; }
+    .ex-right { flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:8px; min-width:unset; }
+    .ex-name { font-size:15px; }
+    .ex-cues { gap:10px; flex-direction:column; }
+    .card-load-wrap { align-items:flex-start; flex-direction:row; align-items:center; gap:8px; }
+    .card-load-label { white-space:nowrap; }
+    .card-load-input { width:80px; font-size:14px; }
+
+    /* ── INFO BUTTON ── */
+    .ex-info-btn { font-size:10px; padding:4px 9px; white-space:nowrap; }
+
+    /* ── COMPLETION & FEEL ── */
+    .day-complete-wrap { flex-direction:column; align-items:flex-start; gap:10px; padding:14px; }
+    .complete-btn { width:100%; justify-content:center; padding:12px; font-size:14px; }
+    .sentiment-wrap { padding:14px; }
+    .emoji-row { gap:8px; }
+    .emoji-btn { width:40px; height:40px; font-size:20px; border-radius:10px; }
+    .rpe-feel-row { gap:5px; }
+    .rpe-feel-btn { padding:7px 11px; font-size:12px; }
+    .feel-note { font-size:13px; }
+    .save-feel-btn { width:100%; padding:12px; font-size:14px; }
+
+    /* ── MODAL ── */
+    .modal-box { padding:20px 16px; border-radius:14px; max-height:90vh; }
+    .modal-title { font-size:22px; }
+    .modal-section-body, .modal-cues, .modal-errores, .modal-seguridad { font-size:12px; }
+
+    /* ── MIS CARGAS ── */
+    .loads-summary-grid { grid-template-columns:1fr; gap:8px; }
+    .loads-summary-num { font-size:38px; }
+    .load-bar-row { grid-template-columns:100px 1fr 60px; gap:6px; }
+    .load-bar-label { font-size:10px; }
+    .loads-table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+    .loads-table-header, .loads-table-row { min-width:440px; }
+
+    /* ── TRACKING ── */
+    .feel-history-row, .feel-history-header { grid-template-columns:60px 40px 1fr 44px !important; }
+    .feel-history-row > *:last-child, .feel-history-header > *:last-child { display:none; }
+
+    /* ── TIMER ── */
+    .timer-fab { width:48px; height:48px; font-size:18px; bottom:14px; right:14px; }
+    .timer-modal { right:8px; bottom:74px; min-width:170px; padding:16px 18px; }
+    .timer-display { font-size:42px; }
+    .timer-presets { gap:4px; }
+    .timer-preset { padding:4px 9px; font-size:10px; }
+  }
+
+  /* ── MIS CARGAS ── */
+  .loads-summary-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:32px; }
+  .loads-summary-card {
+    border-radius:14px; padding:22px; text-align:center;
+    background:var(--surface); border:1px solid var(--border);
+    box-shadow:0 2px 12px rgba(0,0,0,.3);
+  }
+  .loads-summary-num { font-family:sans-serif; font-size:52px; color:var(--accent); line-height:1; }
+  .loads-summary-label { font-size:11px; color:var(--muted); margin-top:6px; letter-spacing:2px; text-transform:uppercase; }
+
+  .loads-exercise-picker { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:24px; }
+  .ex-pick-btn {
+    padding:7px 16px; border-radius:6px; border:1px solid var(--border);
+    background:var(--surface); color:var(--muted);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:13px; cursor:pointer; transition:all .15s;
+  }
+  .ex-pick-btn:hover { border-color:var(--accent); color:var(--text); }
+  .ex-pick-btn.active { background:var(--accent); color:#000; border-color:var(--accent); font-weight:600; }
+
+  .loads-chart-wrap {
+    border-radius:14px; padding:28px; background:var(--surface);
+    border:1px solid var(--border); margin-bottom:32px;
+    min-height:200px; box-shadow:0 2px 12px rgba(0,0,0,.3);
+  }
+  .loads-chart-title { font-family:sans-serif; font-size:28px; color:var(--accent); letter-spacing:1px; margin-bottom:4px; }
+  .loads-chart-sub { font-size:13px; color:var(--muted); margin-bottom:20px; }
+  .loads-bars { display:flex; flex-direction:column; gap:12px; }
+  .load-bar-row { display:grid; grid-template-columns:160px 1fr 80px; gap:12px; align-items:center; }
+  .load-bar-label { font-size:12px; color:var(--muted); text-align:right; white-space:nowrap; }
+  .load-bar-track { height:28px; background:var(--surface2); border-radius:6px; overflow:hidden; position:relative; }
+  .load-bar-fill {
+    height:100%; border-radius:6px; display:flex; align-items:center;
+    padding-left:10px; font-family:monospace; font-size:11px;
+    color:rgba(0,0,0,.8); font-weight:500; transition:width .4s ease;
+    white-space:nowrap; overflow:hidden;
+  }
+  .load-bar-val { font-family:monospace; font-size:13px; font-weight:500; }
+  .load-bar-val.up { color:var(--success); }
+  .load-bar-val.down { color:var(--danger); }
+  .load-bar-val.same { color:var(--muted); }
+  .load-bar-val.empty { color:var(--border); }
+
+  .loads-table-wrap { border-radius:14px; overflow:hidden; border:1px solid var(--border); box-shadow:0 2px 12px rgba(0,0,0,.3); }
+  .loads-table-header {
+    display:grid; padding:10px 16px;
+    background:var(--surface2); border-bottom:1px solid var(--border);
+    font-size:9px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--muted);
+  }
+  .loads-table-row {
+    display:grid; padding:10px 16px; background:var(--surface);
+    border-bottom:1px solid rgba(37,37,53,.6); transition:background .15s;
+    align-items:center;
+  }
+  .loads-table-row:hover { background:var(--surface2); }
+  .loads-table-row:last-child { border-bottom:none; }
+  .loads-table-sep {
+    padding:7px 16px; background:var(--surface2);
+    font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase;
+    border-bottom:1px solid var(--border); font-weight:600;
+  }
+  .no-loads-msg { text-align:center; padding:60px 20px; color:var(--muted); }
+  .no-loads-icon { font-size:48px; margin-bottom:16px; }
+  .no-loads-msg p { font-size:14px; line-height:1.7; }
+  .no-loads-msg strong { color:var(--accent); }
+  .clear-loads-btn {
+    padding:8px 18px; border-radius:8px;
+    border:1px solid var(--border); background:var(--surface);
+    color:var(--muted); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:13px;
+    cursor:pointer; transition:all .15s;
+  }
+  .clear-loads-btn:hover { border-color:var(--danger); color:var(--danger); }
+
+
+  /* ── EXERCISE INFO MODAL ── */
+  .ex-info-btn {
+    padding:6px 14px; border-radius:8px;
+    border:1px solid var(--accent);
+    background:rgba(191,255,0,.08);
+    color:var(--accent);
+    font-size:12px; font-weight:600;
+    cursor:pointer; transition:all .15s;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    white-space:nowrap; flex-shrink:0;
+  }
+  .ex-info-btn:hover { background:var(--accent); color:#000; }
+  .modal-overlay {
+    display:none; position:fixed; inset:0; z-index:500;
+    background:rgba(0,0,0,.75); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .modal-overlay.open { display:flex; animation:fadeIn .2s ease; }
+  .modal-box {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:18px; padding:32px; max-width:560px; width:100%;
+    max-height:85vh; overflow-y:auto;
+    box-shadow:0 24px 80px rgba(0,0,0,.6);
+    position:relative;
+  }
+  .modal-close {
+    position:absolute; top:16px; right:18px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; width:32px; height:32px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--muted); font-size:16px;
+    transition:all .15s;
+  }
+  .modal-close:hover { color:var(--text); border-color:var(--accent); }
+  .modal-title { font-family:sans-serif; font-size:28px; color:var(--accent); letter-spacing:1px; margin-bottom:4px; }
+  .modal-objetivo { font-size:13px; color:var(--accent); background:rgba(191,255,0,.06); border-left:3px solid var(--accent); padding:8px 12px; border-radius:0 6px 6px 0; margin-bottom:20px; }
+  .modal-section { margin-bottom:16px; }
+  .modal-section-label { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:6px; }
+  .modal-section-body { font-size:13px; color:var(--text); line-height:1.7; white-space:pre-line; }
+  .modal-cues { background:var(--surface2); border-radius:8px; padding:12px 14px; font-size:13px; color:var(--accent); font-family:monospace; line-height:1.7; }
+  .modal-errores { font-size:12px; color:var(--muted); line-height:1.7; }
+  .modal-seguridad { font-size:12px; color:var(--warn); background:rgba(255,165,2,.06); border-left:3px solid var(--warn); padding:8px 12px; border-radius:0 6px 6px 0; }
+
+  /* ── DAY COMPLETION CHECK ── */
+  .day-complete-wrap {
+    margin-top:28px; padding:20px 24px;
+    border:1px solid var(--border); border-radius:14px;
+    background:var(--surface); display:flex;
+    align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:14px;
+  }
+  .day-complete-wrap.completed { border-color:var(--success); background:rgba(46,213,115,.05); }
+  .complete-label { font-size:14px; color:var(--text); font-weight:500; }
+  .complete-btn {
+    padding:10px 22px; border-radius:10px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--muted);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; transition:all .2s; display:flex; align-items:center; gap:8px;
+  }
+  .complete-btn:hover { border-color:var(--success); color:var(--success); }
+  .complete-btn.done { background:rgba(46,213,115,.12); color:var(--success); border-color:var(--success); }
+
+  /* ── SENTIMENT / RPE FEELING ── */
+  .sentiment-wrap {
+    margin-top:14px; padding:20px 24px;
+    border:1px solid var(--border); border-radius:14px;
+    background:var(--surface);
+  }
+  .sentiment-label { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:14px; }
+  .emoji-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .emoji-btn {
+    width:46px; height:46px; border-radius:12px; border:2px solid var(--border);
+    background:var(--surface2); font-size:22px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:all .15s;
+  }
+  .emoji-btn:hover { border-color:var(--accent); transform:scale(1.1); }
+  .emoji-btn.selected { border-color:var(--accent); background:rgba(191,255,0,.1); transform:scale(1.12); }
+  .rpe-feel-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  .rpe-feel-btn {
+    padding:6px 14px; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface2); color:var(--muted);
+    font-family:'DM Mono',sans-serif; font-size:13px; font-weight:600;
+    cursor:pointer; transition:all .15s;
+  }
+  .rpe-feel-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .rpe-feel-btn.selected { background:var(--accent); color:#000; border-color:var(--accent); }
+  .feel-note {
+    width:100%; padding:9px 12px;
+    background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:13px;
+    resize:none; outline:none; transition:border-color .15s;
+  }
+  .feel-note:focus { border-color:var(--accent); }
+  .save-feel-btn {
+    margin-top:10px; padding:9px 20px; border-radius:8px;
+    background:var(--accent); color:#000; border:none;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; font-size:13px; font-weight:700;
+    cursor:pointer; transition:all .15s;
+  }
+  .save-feel-btn:hover { opacity:.85; }
+
+  /* ── TRACKING PAGE ── */
+  .tracking-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:32px; }
+  .tracking-card {
+    border-radius:14px; padding:22px; text-align:center;
+    background:var(--surface); border:1px solid var(--border);
+  }
+  .tracking-card .t-num { font-family:sans-serif; font-size:48px; color:var(--accent); line-height:1; }
+  .tracking-card .t-label { font-size:10px; color:var(--muted); margin-top:4px; letter-spacing:2px; text-transform:uppercase; }
+  .tracking-card .t-sub { font-size:12px; color:var(--muted); margin-top:6px; }
+
+  .calendar-grid {
+    display:grid; grid-template-columns:repeat(6,1fr); gap:10px;
+    margin-bottom:32px;
+  }
+  .cal-week {
+    border-radius:12px; padding:14px 10px;
+    background:var(--surface); border:1px solid var(--border);
+  }
+  .cal-week-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); text-align:center; margin-bottom:10px; font-weight:700; }
+  .cal-days { display:flex; gap:4px; justify-content:center; }
+  .cal-day {
+    width:26px; height:26px; border-radius:6px;
+    background:var(--surface2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:9px; color:var(--muted); font-weight:700;
+    position:relative;
+  }
+  .cal-day.done { background:rgba(46,213,115,.15); border-color:var(--success); color:var(--success); }
+  .cal-day.done::after { content:'✓'; font-size:11px; }
+  .cal-day:not(.done) { content:attr(data-d); }
+
+  .feel-history-row {
+    display:grid; grid-template-columns:70px 50px 1fr 60px auto;
+    padding:11px 16px; border-bottom:1px solid rgba(30,47,69,.5);
+    background:var(--surface); align-items:center; gap:12px;
+    font-size:13px;
+  }
+  .feel-history-row:last-child { border-bottom:none; }
+  .feel-history-row:hover { background:var(--surface2); }
+  .feel-history-wrap { border-radius:14px; overflow:hidden; border:1px solid var(--border); margin-bottom:32px; }
+  .feel-history-header {
+    display:grid; grid-template-columns:70px 50px 1fr 60px auto;
+    padding:10px 16px; background:var(--surface2);
+    font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); font-weight:700;
+    border-bottom:1px solid var(--border); gap:12px;
+  }
+
+  @media(max-width:768px){
+    .calendar-grid { grid-template-columns:repeat(3,1fr); }
+    .tracking-grid { grid-template-columns:repeat(2,1fr); }
+    .feel-history-row, .feel-history-header { grid-template-columns:55px 40px 1fr 50px; }
+    .feel-history-row > *:last-child, .feel-history-header > *:last-child { display:none; }
+  }
+
+
+  /* ── VOLUME / TRACKING CHARTS ── */
+  .volume-week-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:32px; }
+  .volume-week-card {
+    border-radius:12px; padding:16px 12px; text-align:center;
+    background:var(--surface); border:1px solid var(--border);
+    transition:border-color .2s;
+  }
+  .volume-week-card:hover { border-color:var(--accent); }
+  .volume-week-label { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; font-weight:700; }
+  .volume-week-bar-wrap { height:80px; display:flex; align-items:flex-end; justify-content:center; margin-bottom:8px; }
+  .volume-week-bar { width:32px; border-radius:6px 6px 0 0; min-height:4px; transition:height .4s ease; }
+  .volume-week-num { font-family:sans-serif; font-size:18px; color:var(--accent); line-height:1; }
+  .volume-week-sub { font-size:9px; color:var(--muted); margin-top:2px; }
+
+  .progress-bar-wrap { margin-bottom:18px; }
+  .progress-bar-label { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+  .progress-bar-title { font-size:13px; color:var(--text); font-weight:500; }
+  .progress-bar-pct { font-family:sans-serif; font-size:20px; color:var(--accent); }
+  .progress-bar-track { height:16px; background:var(--surface2); border-radius:8px; overflow:hidden; border:1px solid var(--border); }
+  .progress-bar-fill { height:100%; border-radius:8px; transition:width .6s ease; position:relative; }
+  .progress-bar-fill::after {
+    content:''; position:absolute; top:0; left:0; right:0; bottom:0;
+    background:linear-gradient(90deg,transparent,rgba(191,255,0,.15),transparent);
+    animation:shimmer 2s infinite;
+  }
+  @keyframes shimmer { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+
+  .adherence-days { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+  .adh-day {
+    width:36px; height:36px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:700; border:1px solid var(--border);
+    background:var(--surface2); color:var(--muted);
+  }
+  .adh-day.done { background:rgba(46,213,115,.15); border-color:var(--success); color:var(--success); }
+  .adh-day.today { border-color:var(--accent); }
+
+  @media(max-width:768px){
+    .volume-week-grid { grid-template-columns:repeat(3,1fr); }
+  }
+
+
+  /* ── CONFIRM MODAL ── */
+  .confirm-overlay {
+    display:none; position:fixed; inset:0; z-index:600;
+    background:rgba(0,0,0,.8); backdrop-filter:blur(4px);
+    align-items:center; justify-content:center; padding:20px;
+  }
+  .confirm-overlay.open { display:flex; }
+  .confirm-box {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:28px 24px; max-width:340px; width:100%;
+    text-align:center; box-shadow:0 24px 80px rgba(0,0,0,.6);
+  }
+  .confirm-icon { font-size:36px; margin-bottom:12px; }
+  .confirm-title { font-family:'Impact','Arial Narrow','Franklin Gothic Medium','Arial Black',sans-serif; font-size:22px; color:var(--text); margin-bottom:8px; letter-spacing:1px; }
+  .confirm-msg { font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:24px; }
+  .confirm-btns { display:flex; gap:10px; justify-content:center; }
+  .confirm-btn-cancel {
+    flex:1; padding:12px; border-radius:10px;
+    border:1px solid var(--border); background:var(--surface2);
+    color:var(--muted); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px; font-weight:600; cursor:pointer; transition:all .15s;
+  }
+  .confirm-btn-cancel:hover { border-color:var(--text); color:var(--text); }
+  .confirm-btn-ok {
+    flex:1; padding:12px; border-radius:10px;
+    border:none; background:var(--danger);
+    color:#fff; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    font-size:14px; font-weight:700; cursor:pointer; transition:all .15s;
+  }
+  .confirm-btn-ok:hover { opacity:.85; }
+
+
+  /* ── SYSTEM FONT STACKS (no external deps) ── */
+  .font-display, .hero-title, .nav-logo,
+  [style*="Bebas Neue"], .wk-num, .day-btn-num,
+  .stat-num, .loads-summary-num, .tracking-card .t-num,
+  .volume-week-num, .timer-display, .modal-title,
+  .confirm-title, .method-card h3 {
+    font-family: 'Impact', 'Arial Narrow', 'Franklin Gothic Medium', 'Arial Black', sans-serif !important;
+    letter-spacing: 1px;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">HAM<span>·</span>M2</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('overview',this)">Resumen</button>
+    <button class="nav-tab" onclick="showPage('routine',this)">Rutina Completa</button>
+    <button class="nav-tab" onclick="showPage('workout',this)">Entrenamiento</button>
+    <button class="nav-tab" onclick="showPage('methods',this)">Métodos</button>
+    <button class="nav-tab" onclick="showPage('progress',this)">Progresión</button>
+    <button class="nav-tab" onclick="showPage('myloads',this)">Mis Cargas</button>
+    <button class="nav-tab" onclick="showPage('tracking',this)">Seguimiento</button>
+  </div>
+  <div class="athlete-chip">Atleta: <b>Hector</b></div>
+</nav>
+
+<!-- ══════════════════════════════════════════ OVERVIEW ══ -->
+<div class="page active" id="page-overview">
+
+  <div class="hero">
+    <div>
+      <h1 class="hero-title">
+        MESOCICLO
+        <span class="line2">2 · 2026</span>
+        <span class="line3">HIPERTROFIA MUSCULAR</span>
+      </h1>
+      <div class="hero-meta">
+        <div class="meta-pill"><span class="dot"></span> <b>6</b> semanas</div>
+        <div class="meta-pill"><span class="dot"></span> <b>3</b> sesiones/semana</div>
+        <div class="meta-pill"><span class="dot"></span> Cycling <b>fin de semana</b></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div class="info-card">
+        <h3>Distribución semanal</h3>
+        <ul>
+          <li><b>Lunes</b> → Upper · Pecho dominante</li>
+          <li><b>Miércoles</b> → Lower · Pierna completa</li>
+          <li><b>Viernes</b> → Upper · Espalda dominante</li>
+          <li><b>Fin de semana</b> → Cycling intenso</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEKS -->
+  <div class="section-title">Estructura del Mesociclo</div>
+  <div class="weeks-grid" style="margin-bottom:40px;">
+    <div class="week-card phase-adapt" onclick="goToWeek(1)">
+      <div class="wk-num">01</div>
+      <div class="wk-phase">Adaptación Técnica</div>
+      <div class="wk-rpe">
+        <span>RPE 6–7</span>
+        <div class="rpe-bar"><div class="rpe-fill" style="width:45%;background:var(--accent3);"></div></div>
+      </div>
+    </div>
+    <div class="week-card phase-prog" onclick="goToWeek(2)">
+      <div class="wk-num">02</div>
+      <div class="wk-phase">Progresión</div>
+      <div class="wk-rpe">
+        <span>RPE 7–7.5</span>
+        <div class="rpe-bar"><div class="rpe-fill" style="width:58%;background:var(--accent);"></div></div>
+      </div>
+    </div>
+    <div class="week-card phase-prog" onclick="goToWeek(3)">
+      <div class="wk-num">03</div>
+      <div class="wk-phase">Progresión Fuerte</div>
+      <div class="wk-rpe">
+        <span>RPE 7.5–8</span>
+        <div class="rpe-bar"><div class="rpe-fill" style="width:70%;background:var(--accent);"></div></div>
+      </div>
+    </div>
+    <div class="week-card phase-int" onclick="goToWeek(4)">
+      <div class="wk-num">04</div>
+      <div class="wk-phase">Intensificación</div>
+      <div class="wk-rpe">
+        <span>RPE 8–8.5</span>
+        <div class="rpe-bar"><div class="rpe-fill" style="width:82%;background:var(--accent2);"></div></div>
+      </div>
+    </div>
+    <div class="week-card phase-int" onclick="goToWeek(5)">
+      <div class="wk-num">05</div>
+      <div class="wk-phase">Intensif. Máxima</div>
+      <div class="wk-rpe">
+        <span>RPE 9</span>
+        <div class="rpe-bar"><div class="rpe-fill" style="width:95%;background:var(--accent2);"></div></div>
+      </div>
+    </div>
+    <div class="week-card phase-deload" onclick="goToWeek(6)">
+      <div class="wk-num">06</div>
+      <div class="wk-phase">Deload</div>
+      <div class="wk-rpe">
+        <span>RPE 6</span>
+        <div class="rpe-bar"><div class="rpe-fill" style="width:30%;background:var(--muted);"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO CARDS -->
+  <div class="section-title">Objetivos del Mesociclo</div>
+  <div class="info-grid" style="margin-bottom:40px;">
+    <div class="info-card">
+      <h3>Objetivos Principales</h3>
+      <ul>
+        <li>Incrementar tensión mecánica en press inclinado, hack squat y jalón</li>
+        <li>Mejorar densidad muscular con técnicas metabólicas</li>
+        <li>Mantener crecimiento de pecho, espalda y brazos</li>
+        <li>Reducir estrés lumbar con máquinas y apoyos</li>
+        <li>Proteger codo con agarres neutros</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>Resultados Esperados</h3>
+      <ul>
+        <li>Incremento progresivo de cargas en ejercicios principales</li>
+        <li>Mayor eficiencia neuromuscular</li>
+        <li>Incremento visible de densidad muscular</li>
+        <li>Mejor tolerancia a entrenamientos intensos</li>
+        <li>Preparación óptima para el siguiente mesociclo</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>Indicadores de Progreso</h3>
+      <ul>
+        <li>Incremento gradual de cargas semana a semana</li>
+        <li>Mejora en control del movimiento</li>
+        <li>Mayor estabilidad en ejercicios compuestos</li>
+        <li>Reducción de fatiga lumbar</li>
+        <li>Técnica perfecta antes de aumentar carga</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- PRINCIPLES -->
+  <div class="section-title">Principios de Ejecución</div>
+  <div class="principles-grid">
+    <div class="principle-card">
+      <div class="principle-icon">🎯</div>
+      <div>
+        <h4>Técnica sobre carga</h4>
+        <p>Priorizar siempre la técnica perfecta antes de incrementar carga. Aumentar peso solo cuando todas las repeticiones se ejecuten con control total.</p>
+      </div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-icon">📊</div>
+      <div>
+        <h4>Control del RPE</h4>
+        <p>Mantener el rango de esfuerzo percibido entre 7 y 9 en semanas de carga. El RPE guía la intensidad real del entrenamiento.</p>
+      </div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-icon">⏱️</div>
+      <div>
+        <h4>Control del Tempo</h4>
+        <p>Mantener control del tempo para asegurar tiempo bajo tensión adecuado. El tempo define el estímulo muscular más que el peso usado.</p>
+      </div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-icon">🛑</div>
+      <div>
+        <h4>Gestión articular</h4>
+        <p>Detener o reducir carga si aparece dolor articular significativo. La longevidad y el cuidado articular son parte del programa.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ ROUTINE TABLE ══ -->
+<div class="page" id="page-routine">
+  <div style="margin-bottom:24px;">
+    <h2 style="font-family:sans-serif;font-size:36px;letter-spacing:2px;color:var(--accent)">Rutina Completa</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:4px;">Filtra por semana y día para ver los ejercicios correspondientes</p>
+  </div>
+
+  <div class="filter-bar">
+    <span class="filter-label">SEMANA</span>
+    <div class="filter-group" id="week-filters">
+      <button class="filter-btn active" onclick="filterRoutine('week','all',this)">Todas</button>
+      <button class="filter-btn" onclick="filterRoutine('week',1,this)">S1</button>
+      <button class="filter-btn" onclick="filterRoutine('week',2,this)">S2</button>
+      <button class="filter-btn" onclick="filterRoutine('week',3,this)">S3</button>
+      <button class="filter-btn" onclick="filterRoutine('week',4,this)">S4</button>
+      <button class="filter-btn" onclick="filterRoutine('week',5,this)">S5</button>
+      <button class="filter-btn" onclick="filterRoutine('week',6,this)">S6</button>
+    </div>
+    <div class="filter-divider"></div>
+    <span class="filter-label">DÍA</span>
+    <div class="filter-group" id="day-filters">
+      <button class="filter-btn active" onclick="filterRoutine('day','all',this)">Todos</button>
+      <button class="filter-btn" onclick="filterRoutine('day',1,this)">Día 1 · Pecho</button>
+      <button class="filter-btn" onclick="filterRoutine('day',2,this)">Día 2 · Pierna</button>
+      <button class="filter-btn" onclick="filterRoutine('day',3,this)">Día 3 · Espalda</button>
+    </div>
+  </div>
+
+  <div id="routine-count" style="font-size:12px;color:var(--muted);margin-bottom:12px;"></div>
+
+  <div class="routine-table-wrap">
+    <table id="routine-table">
+      <thead>
+        <tr>
+          <th>Sem.</th>
+          <th>Día</th>
+          <th>Músculo</th>
+          <th>Ejercicio</th>
+          <th>Series</th>
+          <th>Método</th>
+          <th>Desc.</th>
+          <th>RPE</th>
+          <th>Cambio</th>
+          <th>Estrés</th>
+          <th>Carga (lb)</th>
+          <th>Cues</th>
+          <th>Recomendación</th>
+        </tr>
+      </thead>
+      <tbody id="routine-tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ WORKOUT VIEW ══ -->
+<div class="page" id="page-workout">
+  <div style="margin-bottom:24px;">
+    <h2 style="font-family:sans-serif;font-size:36px;letter-spacing:2px;color:var(--accent)">Vista de Entrenamiento</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:4px;">Selecciona semana y día para ver las tarjetas de ejercicio detalladas</p>
+  </div>
+
+  <div class="filter-bar" style="margin-bottom:20px;">
+    <span class="filter-label">SEMANA</span>
+    <div class="filter-group" id="wk-sel-grp">
+      <button class="filter-btn active" onclick="selectWkDay('week',1,this)">S1</button>
+      <button class="filter-btn" onclick="selectWkDay('week',2,this)">S2</button>
+      <button class="filter-btn" onclick="selectWkDay('week',3,this)">S3</button>
+      <button class="filter-btn" onclick="selectWkDay('week',4,this)">S4</button>
+      <button class="filter-btn" onclick="selectWkDay('week',5,this)">S5</button>
+      <button class="filter-btn" onclick="selectWkDay('week',6,this)">S6</button>
+    </div>
+  </div>
+
+  <div class="day-selector" id="day-selector">
+    <button class="day-btn active" onclick="selectWkDay('day',1,this)">
+      <div class="day-btn-num">01</div>
+      <div class="day-btn-focus">Pecho · Bíceps · Tríceps</div>
+      <div class="day-btn-sub">Lunes · Upper</div>
+    </button>
+    <button class="day-btn" onclick="selectWkDay('day',2,this)">
+      <div class="day-btn-num">02</div>
+      <div class="day-btn-focus">Pierna Completa</div>
+      <div class="day-btn-sub">Miércoles · Lower</div>
+    </button>
+    <button class="day-btn" onclick="selectWkDay('day',3,this)">
+      <div class="day-btn-num">03</div>
+      <div class="day-btn-focus">Espalda · Deltoides · Brazos</div>
+      <div class="day-btn-sub">Viernes · Upper</div>
+    </button>
+  </div>
+
+  <div id="workout-phase-banner" style="margin-bottom:20px;padding:12px 18px;border-radius:10px;border:1px solid var(--border);font-size:13px;color:var(--muted);"></div>
+
+  <div class="exercise-grid" id="workout-cards"></div>
+</div>
+
+<!-- ══════════════════════════════════════════ METHODS ══ -->
+<div class="page" id="page-methods">
+  <div style="margin-bottom:32px;">
+    <h2 style="font-family:sans-serif;font-size:36px;letter-spacing:2px;color:var(--accent)">Métodos de Hipertrofia</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:4px;">Técnicas aplicadas en el Mesociclo 2 – 2026</p>
+  </div>
+
+  <div class="methods-grid">
+    <div class="method-card" data-num="1">
+      <h3>Progresión Lineal</h3>
+      <p>Método principal del mesociclo. Aumento gradual de carga o intensidad manteniendo el mismo movimiento durante varias semanas.</p>
+      <div class="method-struct">Sem 1 → carga base · Sem 2 → incremento moderado · Sem 3 → incremento adicional · Sem 4 → intensificación · Sem 5 → máxima intensidad · Sem 6 → deload</div>
+      <div class="method-tags" style="margin-top:12px;">
+        <span class="method-tag2">Tensión mecánica</span>
+        <span class="method-tag2">Eficiencia neuromuscular</span>
+        <span class="method-tag2">Fuerza aplicable</span>
+      </div>
+      <div class="method-exercises">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:12px;margin-bottom:6px;">Aplicado en</div>
+        <span>Hack Squat</span><span>Press inclinado</span><span>Jalón dorsal</span>
+      </div>
+    </div>
+
+    <div class="method-card" data-num="2">
+      <h3>Tensión Continua</h3>
+      <p>El músculo permanece bajo tensión constante durante toda la serie. Se evita bloquear la articulación o relajar el músculo entre repeticiones.</p>
+      <div class="method-struct">Tempo: 3:1:1 · 2:1:2<br>Sin bloqueo articular · Sin relajación entre reps</div>
+      <div class="method-tags" style="margin-top:12px;">
+        <span class="method-tag2">Tiempo bajo tensión</span>
+        <span class="method-tag2">Estrés metabólico</span>
+        <span class="method-tag2">↓ Carga articular</span>
+      </div>
+      <div class="method-exercises">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:12px;margin-bottom:6px;">Aplicado en</div>
+        <span>Curl femoral</span><span>Patada glúteo</span><span>Extensión tríceps</span>
+      </div>
+    </div>
+
+    <div class="method-card" data-num="3">
+      <h3>Myo-Reps</h3>
+      <p>Técnica de alta eficiencia para aumentar reclutamiento muscular con poco volumen total. Diseñada para maximizar el estímulo en menos tiempo.</p>
+      <div class="method-struct">1 serie activadora cercana al fallo → mini series de 3-4 reps → pausas de 10-15 seg</div>
+      <div class="method-tags" style="margin-top:12px;">
+        <span class="method-tag2">Fibras rápidas</span>
+        <span class="method-tag2">Densidad metabólica</span>
+        <span class="method-tag2">Alta eficiencia</span>
+      </div>
+      <div class="method-exercises">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:12px;margin-bottom:6px;">Aplicado en</div>
+        <span>Ext. cuádriceps</span><span>Face pull</span><span>Curl inclinado</span>
+      </div>
+    </div>
+
+    <div class="method-card" data-num="4">
+      <h3>Rest-Pause</h3>
+      <p>Método de intensificación que extiende una serie más allá del punto de fatiga inicial, incrementando el estímulo sin aumentar el volumen total.</p>
+      <div class="method-struct">Serie cercana al fallo → pausa 10-15 seg → 3-4 reps adicionales</div>
+      <div class="method-tags" style="margin-top:12px;">
+        <span class="method-tag2">Mayor reclutamiento</span>
+        <span class="method-tag2">Tensión efectiva</span>
+        <span class="method-tag2">Sem. 5 únicamente</span>
+      </div>
+      <div class="method-exercises">
+        <div style="font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:12px;margin-bottom:6px;">Aplicado en</div>
+        <span>Curl femoral S5</span><span>Remo máquina S5</span>
+      </div>
+    </div>
+
+    <div class="method-card" data-num="5">
+      <h3>Control Excéntrico (Tempo)</h3>
+      <p>El tempo regula la velocidad de ejecución. Formato: excéntrica : pausa : concéntrica. Determina el estímulo muscular independientemente del peso.</p>
+      <div class="method-struct">
+        3:1:1 → hipertrofia clásica<br>
+        2:1:1 → cargas pesadas (S4–S5)<br>
+        3:1:3 → control técnico y deload (S6)
+      </div>
+      <div class="method-tags" style="margin-top:12px;">
+        <span class="method-tag2">Control del movimiento</span>
+        <span class="method-tag2">Activación muscular</span>
+        <span class="method-tag2">↓ Estrés articular</span>
+      </div>
+    </div>
+
+    <div class="method-card" data-num="6" style="border-color:rgba(107,107,133,.4);">
+      <h3 style="color:var(--muted);">Deload Estructurado</h3>
+      <p>Semana final (S6) diseñada para reducir la fatiga acumulada manteniendo los patrones de movimiento aprendidos.</p>
+      <div class="method-struct">Reducción de volumen → series de 2 · Reducción de intensidad → RPE 6 · Mantenimiento de técnica</div>
+      <div class="method-tags" style="margin-top:12px;">
+        <span class="method-tag2" style="background:rgba(107,107,133,.1);color:var(--muted);border-color:var(--border);">Recuperación SNC</span>
+        <span class="method-tag2" style="background:rgba(107,107,133,.1);color:var(--muted);border-color:var(--border);">Recuperación articular</span>
+        <span class="method-tag2" style="background:rgba(107,107,133,.1);color:var(--muted);border-color:var(--border);">Preparación S. siguiente</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════ PROGRESS ══ -->
+<div class="page" id="page-progress">
+  <div style="margin-bottom:32px;">
+    <h2 style="font-family:sans-serif;font-size:36px;letter-spacing:2px;color:var(--accent)">Progresión del Mesociclo</h2>
+    <p style="color:var(--muted);font-size:14px;margin-top:4px;">Estructura de carga y evolución semana a semana</p>
+  </div>
+
+  <div class="progress-intro">
+    <div class="stat-card">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Semanas totales</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">18</div>
+      <div class="stat-label">Sesiones de pesas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Días de entrenamiento</div>
+    </div>
+  </div>
+
+  <div class="section-title">Arco de intensidad semana a semana</div>
+  <div class="phase-timeline" style="margin-bottom:32px;">
+    <div class="timeline-cell">
+      <div class="tc-week">Semana 1</div>
+      <div class="tc-phase" style="color:var(--accent3)">ADAPTACIÓN</div>
+      <div class="tc-rpe" style="color:var(--accent3)">7.0</div>
+      <div class="tc-desc">Carga base · Técnica · RPE moderado</div>
+    </div>
+    <div class="timeline-cell">
+      <div class="tc-week">Semana 2</div>
+      <div class="tc-phase" style="color:var(--accent)">PROGRESIÓN</div>
+      <div class="tc-rpe" style="color:var(--accent)">7.5</div>
+      <div class="tc-desc">+carga moderada · Técnica estable</div>
+    </div>
+    <div class="timeline-cell">
+      <div class="tc-week">Semana 3</div>
+      <div class="tc-phase" style="color:var(--accent)">PROGRESIÓN+</div>
+      <div class="tc-rpe" style="color:var(--accent)">8.0</div>
+      <div class="tc-desc">+carga adicional · Activación neuromuscular</div>
+    </div>
+    <div class="timeline-cell">
+      <div class="tc-week">Semana 4</div>
+      <div class="tc-phase" style="color:var(--accent2)">INTENSIF.</div>
+      <div class="tc-rpe" style="color:var(--accent2)">8.5</div>
+      <div class="tc-desc">-reps, +tensión · Myo-reps aparecen</div>
+    </div>
+    <div class="timeline-cell">
+      <div class="tc-week">Semana 5</div>
+      <div class="tc-phase" style="color:var(--accent2)">MÁXIMA</div>
+      <div class="tc-rpe" style="color:var(--accent2)">9.0</div>
+      <div class="tc-desc">+1 serie · Rest-pause · Máximo estímulo</div>
+    </div>
+    <div class="timeline-cell" style="background:rgba(191,255,0,.01)">
+      <div class="tc-week">Semana 6</div>
+      <div class="tc-phase" style="color:var(--muted)">DELOAD</div>
+      <div class="tc-rpe" style="color:var(--muted)">6.0</div>
+      <div class="tc-desc">↓volumen · ↓intensidad · Recuperación</div>
+    </div>
+  </div>
+
+  <!-- RPE visual chart -->
+  <div class="section-title">Evolución del RPE</div>
+  <div style="border:1px solid var(--border);border-radius:14px;padding:28px;background:var(--surface);margin-bottom:32px;">
+    <div style="display:flex;align-items:flex-end;gap:16px;height:120px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;">
+        <div style="width:100%;background:var(--accent3);border-radius:6px 6px 0 0;height:53%;opacity:.8;"></div>
+        <span style="font-size:11px;color:var(--muted);">S1</span>
+        <span style="font-family:monospace;font-size:12px;color:var(--accent3);">7.0</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;">
+        <div style="width:100%;background:var(--accent);border-radius:6px 6px 0 0;height:63%;opacity:.8;"></div>
+        <span style="font-size:11px;color:var(--muted);">S2</span>
+        <span style="font-family:monospace;font-size:12px;color:var(--accent);">7.5</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;">
+        <div style="width:100%;background:var(--accent);border-radius:6px 6px 0 0;height:73%;"></div>
+        <span style="font-size:11px;color:var(--muted);">S3</span>
+        <span style="font-family:monospace;font-size:12px;color:var(--accent);">8.0</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;">
+        <div style="width:100%;background:var(--accent2);border-radius:6px 6px 0 0;height:82%;"></div>
+        <span style="font-size:11px;color:var(--muted);">S4</span>
+        <span style="font-family:monospace;font-size:12px;color:var(--accent2);">8.5</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;">
+        <div style="width:100%;background:var(--accent2);border-radius:6px 6px 0 0;height:100%;"></div>
+        <span style="font-size:11px;color:var(--muted);">S5</span>
+        <span style="font-family:monospace;font-size:12px;color:var(--accent2);">9.0</span>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;">
+        <div style="width:100%;background:var(--muted);border-radius:6px 6px 0 0;height:33%;opacity:.5;"></div>
+        <span style="font-size:11px;color:var(--muted);">S6</span>
+        <span style="font-family:monospace;font-size:12px;color:var(--muted);">6.0</span>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-top:16px;text-align:center;">RPE promedio por semana · progresión de acumulación a deload</p>
+  </div>
+
+  <div class="section-title">Notas de programación clave</div>
+  <div class="principles-grid">
+    <div class="principle-card">
+      <div class="principle-icon">💡</div>
+      <div>
+        <h4>Estrés lumbar controlado</h4>
+        <p>Uso de máquinas y ejercicios con apoyo de pecho durante todo el mesociclo para minimizar estrés lumbar y permitir mayor carga en ejercicios principales.</p>
+      </div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-icon">🔒</div>
+      <div>
+        <h4>Protección del codo</h4>
+        <p>Agarres neutros en jalón dorsal y ejercicios de bíceps/tríceps para reducir estrés articular en codo y garantizar longevidad en el entrenamiento.</p>
+      </div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-icon">📈</div>
+      <div>
+        <h4>Progresión multimodal</h4>
+        <p>La progresión no es solo de carga: también incluye +repeticiones, +series (S5), cambio de tempo y técnicas avanzadas como Myo-reps y Rest-pause.</p>
+      </div>
+    </div>
+    <div class="principle-card">
+      <div class="principle-icon">🔄</div>
+      <div>
+        <h4>Cycling complementario</h4>
+        <p>1 sesión semanal de cycling intenso los fines de semana para capacidad cardiovascular, recuperación activa y composición corporal.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MIS CARGAS ════════════════════════════════════════════ -->
+<div class="page" id="page-myloads">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:16px;">
+    <div>
+      <h2 style="font-family:sans-serif;font-size:44px;color:var(--accent);letter-spacing:2px;">Mis Cargas</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:6px;">Registro persistente de cargas por ejercicio y semana. Se guarda automáticamente en este dispositivo.</p>
+    </div>
+    <button class="clear-loads-btn" onclick="confirmClearLoads()">🗑 Borrar todo el registro</button>
+  </div>
+
+  <div class="loads-summary-grid" id="loads-summary"></div>
+
+  <div style="font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:14px;">
+    Progresión por ejercicio
+    <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+  </div>
+  
+  <div style="font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:14px;">
+    Volumen de carga por semana
+    <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+  </div>
+  <div class="volume-week-grid" id="loads-volume-section" style="margin-bottom:28px;"></div>
+
+  <div class="loads-exercise-picker" id="loads-ex-picker"></div>
+  <div class="loads-chart-wrap" id="loads-chart-wrap"></div>
+
+  <div style="font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:14px;">
+    Historial completo
+    <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+  </div>
+  <div style="margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <span style="font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;">Filtrar por día</span>
+    <span id="loads-day-filters" style="display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:8px;"></span>
+  </div>
+  <div class="loads-table-wrap" id="loads-full-table"></div>
+</div>
+
+<!-- ══ TRACKING ═══════════════════════════════════════════════ -->
+<div class="page" id="page-tracking">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:16px;">
+    <div>
+      <h2 style="font-family:sans-serif;font-size:44px;color:var(--accent);letter-spacing:2px;">Seguimiento</h2>
+      <p style="color:var(--muted);font-size:14px;margin-top:4px;">Adherencia al programa, sensaciones y progresión de cargas.</p>
+    </div>
+    <button class="clear-loads-btn" onclick="confirmClearTracking()">🗑 Borrar seguimiento</button>
+  </div>
+
+  <div class="tracking-grid" id="tracking-summary"></div>
+
+  <div class="section-label" style="font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:14px;">
+    Progreso
+    <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+  </div>
+  <div style="border:1px solid var(--border);border-radius:14px;padding:24px;background:var(--surface);margin-bottom:28px;" id="tracking-progress-bars"></div>
+
+  <div class="section-label" style="font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:14px;">
+    Calendario de sesiones
+    <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+  </div>
+  <div class="calendar-grid" id="tracking-calendar"></div>
+
+  <div class="section-label" style="font-size:10px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:14px;">
+    Historial de sensaciones
+    <span style="flex:1;height:1px;background:var(--border);display:block;"></span>
+  </div>
+  <div class="feel-history-wrap" id="feel-history"></div>
+</div>
+
+<!-- ══ EXERCISE INFO MODAL ═════════════════════════════════════ -->
+<div class="modal-overlay" id="ex-info-modal" onclick="closeExModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeExModal(null)">✕</button>
+    <div class="modal-title" id="modal-ex-name">—</div>
+    <div class="modal-objetivo" id="modal-ex-objetivo">—</div>
+    <div class="modal-section">
+      <div class="modal-section-label">Preparación</div>
+      <div class="modal-section-body" id="modal-ex-prep">—</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-label">Ejecución paso a paso</div>
+      <div class="modal-section-body" id="modal-ex-exec">—</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-label">Cues técnicos</div>
+      <div class="modal-cues" id="modal-ex-cues">—</div>
+    </div>
+    <div class="modal-section">
+      <div class="modal-section-label">Errores comunes</div>
+      <div class="modal-errores" id="modal-ex-errores">—</div>
+    </div>
+    <div class="modal-seguridad" id="modal-ex-seg">—</div>
+  </div>
+</div>
+
+<!-- Timer FAB -->
+<button class="timer-fab" onclick="toggleTimer()" title="Timer de descanso">⏱</button>
+<div class="timer-modal" id="timer-modal">
+  <div class="timer-label">Descanso</div>
+  <div class="timer-display" id="timer-display">01:30</div>
+  <div class="timer-presets">
+    <button class="timer-preset" onclick="setTimer(45)">45s</button>
+    <button class="timer-preset" onclick="setTimer(60)">60s</button>
+    <button class="timer-preset" onclick="setTimer(75)">75s</button>
+    <button class="timer-preset" onclick="setTimer(90)">90s</button>
+    <button class="timer-preset" onclick="setTimer(105)">105s</button>
+  </div>
+  <div class="timer-btns">
+    <button class="timer-btn" onclick="startTimer()">▶ Start</button>
+    <button class="timer-btn" onclick="resetTimer()">↺ Reset</button>
+  </div>
+</div>
+
+<!-- ══ CONFIRM MODAL ══════════════════════════════════════════ -->
+<div class="confirm-overlay" id="confirm-modal">
+  <div class="confirm-box">
+    <div class="confirm-icon">🗑</div>
+    <div class="confirm-title" id="confirm-title">¿Borrar datos?</div>
+    <div class="confirm-msg" id="confirm-msg">Esta acción no se puede deshacer.</div>
+    <div class="confirm-btns">
+      <button class="confirm-btn-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="confirm-btn-ok" id="confirm-ok-btn" onclick="execConfirm()">Borrar</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────
+const DATA = [
+  [1,1,"Pecho superior","Press inclinado mancuernas","4x8","Lineal progresivo — tempo 3:1:1",90,"Carga base del mesociclo",7,"alto/hombro moderado","Escápulas retraídas","No bloquear codo arriba"],
+  [1,1,"Pecho medio","Press pecho máquina o polea","3x10","Tensión continua — tempo 3:1:1",75,"Base",7,"bajo","Pecho alto","Control excéntrico"],
+  [1,1,"Pecho","Aperturas en polea","3x12","Control metabólico — tempo 3:1:3",60,"Base",8,"mínimo","Brazos semiflexionados","No rebote"],
+  [1,1,"Bíceps","Curl mancuernas alterno","3x10","Lineal — tempo 3:1:1",60,"Base",7,"codo moderado","Codos fijos","No balancear torso"],
+  [1,1,"Tríceps","Extensión cuerda polea","3x12","Tensión continua — tempo 2:1:1",60,"Base",7,"moderado","Separar cuerda","Evitar bloqueo fuerte"],
+  [1,1,"Core","Pallof press","3x12","Anti-rotación",45,"Base",6,"mínimo","Abdomen firme","Movimiento lento"],
+  [1,2,"Cuádriceps","Hack Squat","4x8","Lineal progresivo — tempo 3:1:1",90,"Carga base mesociclo",7,"alto/rodilla moderado","Rodillas alineadas con pies","Pies ligeramente por encima del centro"],
+  [1,2,"Isquios","Curl femoral","3x12","Tensión continua — tempo 3:1:1",75,"Base",8,"bajo","Pausa 1s arriba","Control excéntrico"],
+  [1,2,"Glúteos","Patada glúteo máquina","3x12","Tensión continua — tempo 2:1:2",60,"Base",8,"lumbar mínimo","Cadera estable","No arquear espalda"],
+  [1,2,"Cuádriceps","Extensión de cuádriceps","3x12","Metabólico — tempo 3:1:3",60,"Base",8,"rodilla moderado","Contracción arriba","No extender con impulso"],
+  [1,2,"Gemelos","Elevaciones talón","3x15","Tempo lento — 2:1:2",60,"Base",8,"bajo","Pausa arriba","Recorrido completo"],
+  [1,2,"Core","Plancha lateral","3x30s","Estabilidad",45,"Base",6,"mínimo","Mantener línea corporal","Respiración controlada"],
+  [1,3,"Dorsal","Jalón agarre neutro","4x8","Lineal progresivo — tempo 3:1:1",90,"Carga base mesociclo",7,"alto/codo bajo","Pecho alto, tirar con codos","Evitar balanceo"],
+  [1,3,"Espalda media","Remo máquina pecho apoyado","3x10","Tensión continua — tempo 3:1:1",75,"Base",7,"lumbar mínimo","Escápulas retraídas","Pausa 1s atrás"],
+  [1,3,"Deltoide posterior","Face pull polea","3x12","Control metabólico — tempo 3:1:3",60,"Base",8,"articular mínimo","Tirar hacia la cara","Codos abiertos"],
+  [1,3,"Bíceps","Curl inclinado mancuernas","3x10","Lineal — tempo 3:1:1",60,"Base",7,"codo moderado","Estirar completamente","Sin balanceo"],
+  [1,3,"Tríceps","Extensión polea agarre inverso","2x12","Tensión continua — tempo 2:1:1",60,"Base",7,"codo bajo","Muñecas neutras","Movimiento controlado"],
+  [1,3,"Core","Bird dog","3x10","Anti-extensión",45,"Base",6,"lumbar mínimo","Espalda neutra","Movimiento lento"],
+  [2,1,"Pecho superior","Press inclinado mancuernas","4x8","Lineal progresivo — tempo 3:1:1",90,"+2.5 lb",7.5,"alto","Escápulas retraídas","Control descenso"],
+  [2,1,"Pecho medio","Press pecho máquina","3x10","Tensión continua — tempo 3:1:1",75,"+5% carga",7.5,"bajo","Pecho alto","Movimiento estable"],
+  [2,1,"Pecho","Aperturas polea","3x12","Control metabólico — tempo 3:1:3",60,"+1 rep",8,"bajo","Cerrar pecho","Pausa breve"],
+  [2,1,"Bíceps","Curl mancuernas","3x10","Lineal — tempo 3:1:1",60,"+1 rep",7.5,"moderado","Codos quietos","Evitar balanceo"],
+  [2,1,"Tríceps","Extensión polea","3x12","Tensión continua — tempo 2:1:1",60,"+1 rep",7.5,"moderado","Separar cuerda","Control"],
+  [2,1,"Core","Pallof press","3x12","Anti-rotación",45,"Igual",6,"bajo","Abdomen firme","Control"],
+  [2,2,"Cuádriceps","Hack Squat","4x8","Lineal progresivo — tempo 3:1:1",90,"+10 lb",7.5,"alto","Rodillas siguen línea del pie","Pies medio-altos"],
+  [2,2,"Isquios","Curl femoral","3x12","Tensión continua",75,"+1 rep",8,"bajo","Pausa contracción","Control descenso"],
+  [2,2,"Glúteos","Patada glúteo máquina","3x12","Tensión continua",60,"+carga",8,"bajo","Cadera fija","Movimiento controlado"],
+  [2,2,"Cuádriceps","Extensión cuádriceps","3x12","Metabólico",60,"+1 rep",8,"moderado","Contracción arriba","Sin impulso"],
+  [2,2,"Gemelos","Elevaciones talón","3x15","Tempo lento",60,"+carga",8,"bajo","Pausa arriba","Completo"],
+  [2,2,"Core","Plancha lateral","3x30s","Estabilidad",45,"Igual",6,"bajo","Control","Respirar"],
+  [2,3,"Dorsal","Jalón agarre neutro","4x8","Lineal progresivo — tempo 3:1:1",90,"+5% carga",7.5,"alto","Pecho alto","Control excéntrico"],
+  [2,3,"Espalda media","Remo máquina","3x10","Tensión continua",75,"+1 rep",7.5,"lumbar mínimo","Escápulas retraídas","Pausa atrás"],
+  [2,3,"Deltoide posterior","Face pull","3x12","Control metabólico",60,"+1 rep",8,"bajo","Tirar hacia cara","Control"],
+  [2,3,"Bíceps","Curl inclinado","3x10","Lineal",60,"+1 rep",7.5,"moderado","Codos fijos","Evitar impulso"],
+  [2,3,"Tríceps","Extensión inversa","2x12","Tensión continua",60,"Igual",7,"bajo","Muñeca neutra","Control"],
+  [2,3,"Core","Bird dog","3x10","Anti-extensión",45,"Igual",6,"bajo","Espalda neutra","Control"],
+  [3,1,"Pecho superior","Press inclinado mancuernas","4x8","Lineal progresivo — tempo 2:1:1",90,"+2.5 lb",8,"alto","Escápulas retraídas","Subida fuerte"],
+  [3,1,"Pecho medio","Press máquina","3x10","Tensión continua",75,"+carga",8,"bajo","Pecho alto","Control"],
+  [3,1,"Pecho","Aperturas","3x12","Control metabólico",60,"+carga",8,"bajo","Apertura completa","No rebote"],
+  [3,1,"Bíceps","Curl mancuerna","3x10","Lineal",60,"+carga",8,"moderado","Codos fijos","Control"],
+  [3,1,"Tríceps","Extensión polea","3x12","Tensión continua",60,"+carga",8,"moderado","Movimiento suave","Sin bloqueo"],
+  [3,1,"Core","Pallof","3x12","Anti-rotación",45,"Igual",6,"bajo","Control","Lento"],
+  [3,2,"Cuádriceps","Hack Squat","4x8","Lineal progresivo — tempo 2:1:1",90,"+10 lb",8,"alto","Escápulas al respaldo","Control profundidad"],
+  [3,2,"Isquios","Curl femoral","3x12","Tensión continua",75,"+carga",8,"bajo","Pausa arriba","Control"],
+  [3,2,"Glúteos","Patada glúteo máquina","3x12","Tensión continua",60,"+carga",8,"bajo","Cadera estable","No arquear espalda"],
+  [3,2,"Cuádriceps","Extensión cuádriceps","3x12","Metabólico",60,"+carga",8,"moderado","Contracción arriba","Control"],
+  [3,2,"Gemelos","Elevaciones talón","3x15","Tempo lento",60,"+carga",8,"bajo","Pausa arriba","Recorrido completo"],
+  [3,2,"Core","Plancha lateral","3x30s","Estabilidad",45,"Igual",6,"bajo","Control","Respiración"],
+  [3,3,"Dorsal","Jalón neutro","4x8","Lineal progresivo — tempo 2:1:1",90,"+carga",8,"alto","Tirar con codos","Control"],
+  [3,3,"Espalda media","Remo máquina","3x10","Tensión continua",75,"+carga",8,"lumbar bajo","Retracción escapular","Pausa atrás"],
+  [3,3,"Deltoide posterior","Face pull","3x12","Control metabólico",60,"+carga",8,"bajo","Codos abiertos","Movimiento limpio"],
+  [3,3,"Bíceps","Curl inclinado","3x10","Lineal",60,"+carga",8,"moderado","Estiramiento completo","Control"],
+  [3,3,"Tríceps","Extensión inversa","2x12","Tensión continua",60,"+carga",8,"bajo","Movimiento limpio","Sin bloqueo"],
+  [3,3,"Core","Bird dog","3x10","Anti-extensión",45,"Igual",6,"bajo","Espalda neutra","Lento"],
+  [4,1,"Pecho superior","Press inclinado mancuernas","4x6","Lineal intensivo — tempo 2:1:1",105,"Menos repeticiones",8.5,"tensión mecánica","Control","Subida explosiva"],
+  [4,1,"Pecho medio","Press máquina","3x8","Tensión continua",90,"Menos repeticiones",8,"alto","Estabilidad","Control"],
+  [4,1,"Pecho","Aperturas polea","3x12","Myo-reps",60,"Intensificación",8.5,"metabólico","Contracción fuerte","Pausas cortas"],
+  [4,1,"Bíceps","Curl mancuerna","3x10","Lineal",60,"Igual",8,"moderado","Codos fijos","Control"],
+  [4,1,"Tríceps","Extensión polea","3x12","Tensión continua",60,"Igual",8,"moderado","Separar cuerda","Control"],
+  [4,1,"Core","Pallof press","3x12","Anti-rotación",45,"Igual",6,"bajo","Control","Lento"],
+  [4,2,"Cuádriceps","Hack Squat","4x6","Lineal intensivo — tempo 2:1:1",105,"Menos repeticiones",8.5,"alta tensión","Rodillas alineadas","Pies medio-altos"],
+  [4,2,"Isquios","Curl femoral","3x10","Tensión continua",75,"-reps + carga",8,"bajo","Pausa arriba","Control"],
+  [4,2,"Glúteos","Patada glúteo máquina","3x12","Tensión continua",60,"Igual",8,"bajo","Cadera fija","Control"],
+  [4,2,"Cuádriceps","Extensión cuádriceps","3x12","Myo-reps",60,"Intensificación",8.5,"metabólico","Contracción fuerte","Pausas cortas"],
+  [4,2,"Gemelos","Elevaciones talón","3x15","Tempo lento",60,"Igual",8,"bajo","Pausa arriba","Completo"],
+  [4,2,"Core","Plancha lateral","3x30s","Estabilidad",45,"Igual",6,"bajo","Control","Respirar"],
+  [4,3,"Dorsal","Jalón neutro","4x6","Lineal intensivo — tempo 2:1:1",105,"Menos repeticiones",8.5,"alta tensión","Pecho alto","Subida fuerte"],
+  [4,3,"Espalda media","Remo máquina","3x8","Tensión continua",90,"-reps",8,"alto","Escápulas retraídas","Control"],
+  [4,3,"Deltoide posterior","Face pull","3x12","Myo-reps",60,"Intensificación",8.5,"metabólico","Contracción fuerte","Pausas"],
+  [4,3,"Bíceps","Curl inclinado","3x10","Lineal",60,"Igual",8,"moderado","Codos fijos","Control"],
+  [4,3,"Tríceps","Extensión inversa","2x12","Tensión continua",60,"Igual",7,"bajo","Movimiento limpio","Control"],
+  [4,3,"Core","Bird dog","3x10","Anti-extensión",45,"Igual",6,"bajo","Control","Lento"],
+  [5,1,"Pecho superior","Press inclinado mancuernas","5x6","Lineal pesado — tempo 2:1:1",105,"+1 serie",9,"máxima tensión","Control total","No llegar al fallo"],
+  [5,1,"Pecho medio","Press máquina","3x8","Rest-pause",90,"Intensificación",9,"alto","Pecho alto","Técnica perfecta"],
+  [5,1,"Pecho","Aperturas polea","3x12","Myo-reps",60,"Intensificación",9,"metabólico","Contracción máxima","Pausas cortas"],
+  [5,1,"Bíceps","Curl inclinado","3x10","Myo-reps",60,"Intensificación",9,"alto","Estiramiento completo","Control"],
+  [5,1,"Tríceps","Extensión polea","2x12","Lineal",60,"Menos volumen",7,"bajo","Movimiento limpio","Proteger codo"],
+  [5,1,"Core","Pallof","3x12","Anti-rotación",45,"Igual",6,"bajo","Control","Lento"],
+  [5,2,"Cuádriceps","Hack Squat","5x6","Lineal pesado — tempo 2:1:1",105,"+1 serie",9,"máxima tensión","Control total","No llegar al fallo"],
+  [5,2,"Isquios","Curl femoral","3x10","Rest-pause",75,"Intensificación",9,"alto","Pausa arriba","Técnica perfecta"],
+  [5,2,"Glúteos","Patada glúteo máquina","3x12","Tensión continua",60,"Igual",8,"bajo","Cadera estable","Control"],
+  [5,2,"Cuádriceps","Extensión cuádriceps","3x12","Myo-reps",60,"Intensificación",9,"metabólico","Contracción máxima","Pausas"],
+  [5,2,"Gemelos","Elevaciones talón","3x15","Tempo lento",60,"Igual",8,"bajo","Pausa arriba","Completo"],
+  [5,2,"Core","Plancha lateral","3x30s","Estabilidad",45,"Igual",6,"bajo","Control","Respiración"],
+  [5,3,"Dorsal","Jalón neutro","5x6","Lineal pesado — tempo 2:1:1",105,"+1 serie",9,"máxima tensión","Tirar con codos","No balanceo"],
+  [5,3,"Espalda media","Remo máquina","3x8","Rest-pause",90,"Intensificación",9,"alto","Escápulas retraídas","Técnica perfecta"],
+  [5,3,"Deltoide posterior","Face pull","3x12","Myo-reps",60,"Intensificación",9,"metabólico","Contracción máxima","Pausas cortas"],
+  [5,3,"Bíceps","Curl inclinado","3x10","Myo-reps",60,"Intensificación",9,"alto","Estiramiento completo","Control"],
+  [5,3,"Tríceps","Extensión inversa","2x12","Lineal",60,"Menos volumen",7,"bajo","Movimiento limpio","Proteger codo"],
+  [5,3,"Core","Bird dog","3x10","Anti-extensión",45,"Igual",6,"bajo","Control","Lento"],
+  [6,1,"Pecho superior","Press inclinado mancuernas","3x8","Control técnico — tempo 3:1:3",90,"Reducción volumen",6,"moderado","Técnica perfecta","Recuperación"],
+  [6,1,"Pecho medio","Press máquina","2x10","Tensión continua",75,"Menos series",6,"bajo","Control","Sin fatiga"],
+  [6,1,"Pecho","Aperturas polea","2x12","Metabólico suave",60,"Menos volumen",6,"bajo","Movimiento limpio","Recuperación"],
+  [6,1,"Bíceps","Curl mancuerna","2x10","Lineal",60,"Menos volumen",6,"bajo","Control","Recuperación"],
+  [6,1,"Tríceps","Extensión polea","2x12","Lineal",60,"Menos volumen",6,"bajo","Movimiento limpio","Recuperación"],
+  [6,1,"Core","Pallof press","2x12","Estabilidad",45,"Menos volumen",6,"bajo","Control","Recuperación"],
+  [6,2,"Cuádriceps","Hack Squat","3x8","Control técnico — tempo 3:1:3",90,"Reducción volumen",6,"moderado","Técnica perfecta","Recuperación"],
+  [6,2,"Isquios","Curl femoral","2x12","Tensión continua",75,"Menos volumen",6,"bajo","Control","Recuperar"],
+  [6,2,"Glúteos","Patada glúteo máquina","2x12","Tensión continua",60,"Menos volumen",6,"bajo","Movimiento limpio","Recuperar"],
+  [6,2,"Cuádriceps","Extensión cuádriceps","2x12","Metabólico suave",60,"Menos volumen",6,"bajo","Control","Recuperar"],
+  [6,2,"Gemelos","Elevaciones talón","2x15","Tempo lento",60,"Menos volumen",6,"bajo","Control","Recuperar"],
+  [6,2,"Core","Plancha lateral","2x30s","Estabilidad",45,"Menos volumen",6,"bajo","Control","Recuperar"],
+  [6,3,"Dorsal","Jalón neutro","3x8","Control técnico — tempo 3:1:3",90,"Reducción volumen",6,"moderado","Técnica perfecta","Recuperación"],
+  [6,3,"Espalda media","Remo máquina","2x10","Tensión continua",75,"Menos volumen",6,"bajo","Control","Recuperar"],
+  [6,3,"Deltoide posterior","Face pull","2x12","Metabólico suave",60,"Menos volumen",6,"bajo","Movimiento limpio","Recuperar"],
+  [6,3,"Bíceps","Curl inclinado","2x10","Lineal",60,"Menos volumen",6,"bajo","Control","Recuperar"],
+  [6,3,"Tríceps","Extensión inversa","2x12","Lineal",60,"Menos volumen",6,"bajo","Movimiento limpio","Recuperar"],
+  [6,3,"Core","Bird dog","2x10","Estabilidad",45,"Menos volumen",6,"bajo","Control","Recuperar"],
+];
+
+const MUSCLE_COLORS = {
+  "Pecho superior": {bg:"rgba(191,255,0,.15)",color:"#BFFF00"},
+  "Pecho medio":    {bg:"rgba(191,255,0,.12)",color:"#ff8a60"},
+  "Pecho":          {bg:"rgba(191,255,0,.10)",color:"#ffa580"},
+  "Bíceps":         {bg:"rgba(255,0,51,.12)",color:"#FF0033"},
+  "Tríceps":        {bg:"rgba(255,0,51,.08)",color:"#60e8ff"},
+  "Core":           {bg:"rgba(150,150,150,.12)",color:"#aaa"},
+  "Cuádriceps":     {bg:"rgba(191,255,0,.15)",color:"#BFFF00"},
+  "Isquios":        {bg:"rgba(191,255,0,.08)",color:"#aacc00"},
+  "Glúteos":        {bg:"rgba(191,255,0,.10)",color:"#bfee44"},
+  "Gemelos":        {bg:"rgba(191,255,0,.06)",color:"#99bb00"},
+  "Dorsal":         {bg:"rgba(168,85,247,.15)",color:"#c084fc"},
+  "Espalda media":  {bg:"rgba(168,85,247,.10)",color:"#a855f7"},
+  "Deltoide posterior":{bg:"rgba(168,85,247,.08)",color:"#9333ea"},
+};
+
+
+// ── EXERCISE INFO ─────────────────────────────────────────────
+const EXERCISE_INFO = {
+  'Press inclinado mancuernas': {
+    objetivo: 'Pecho superior (porción clavicular), deltoide anterior y tríceps.',
+    preparacion: 'Banco a 30-45°. Pies firmes en el suelo. Escápulas retraídas y deprimidas, pecho alto.',
+    ejecucion: '1. Posición inicial: codos a 90°, mancuernas alineadas con hombros.\n2. Empuja hacia arriba exhalando, sin bloquear codos.\n3. Baja de forma controlada (3 seg) hasta el nivel del pecho.\n4. Breve pausa abajo y repite.',
+    cues: 'Pecho arriba · Escápulas al banco · Controla la bajada · Exhala al empujar',
+    errores: 'Codos demasiado abiertos · Rebote en la parte baja · Separar espalda del banco · Bloquear codos arriba',
+    seguridad: 'Si hay molestia en el hombro, reduce el ángulo del banco o el rango de movimiento.'
+  },
+  'Press máquina': {
+    objetivo: 'Pecho medio, tríceps y deltoide anterior.',
+    preparacion: 'Asiento a la altura del pecho. Espalda apoyada, pies en el suelo.',
+    ejecucion: '1. Empuja hacia adelante controladamente.\n2. Mantén tensión continua en el pecho.\n3. Regresa lentamente sin soltar el peso.',
+    cues: 'Empuja con el pecho · Mantén tensión · Escápulas atrás',
+    errores: 'Bloquear codos · Soltar el peso en la bajada · Separar espalda del respaldo',
+    seguridad: 'Si hay clic o dolor en el hombro, ajusta la altura del asiento.'
+  },
+  'Press pecho máquina': {
+    objetivo: 'Pecho medio, tríceps y deltoide anterior.',
+    preparacion: 'Asiento a la altura del pecho. Espalda apoyada, pies en el suelo.',
+    ejecucion: '1. Empuja hacia adelante controladamente.\n2. Mantén tensión continua en el pecho.\n3. Regresa lentamente sin soltar el peso.',
+    cues: 'Empuja con el pecho · Tensión continua · Escápulas atrás',
+    errores: 'Bloquear codos · Soltar el peso · Separar espalda',
+    seguridad: 'Ajusta asiento si hay molestia en hombro.'
+  },
+  'Press pecho máquina o polea': {
+    objetivo: 'Pecho medio, tríceps y deltoide anterior.',
+    preparacion: 'Asiento a la altura del pecho. Espalda apoyada.',
+    ejecucion: '1. Empuja controladamente.\n2. Tensión continua.\n3. Regresa lento.',
+    cues: 'Empuja con el pecho · Tensión continua',
+    errores: 'Bloquear codos · Soltar el peso',
+    seguridad: 'Ajusta asiento si hay molestia.'
+  },
+  'Aperturas en polea': {
+    objetivo: 'Aislamiento del pecho (pectoral mayor).',
+    preparacion: 'Poleas a la altura de los hombros o superior. De pie en el centro con un paso adelante.',
+    ejecucion: '1. Brazos semiflexionados, abre hasta estiramiento cómodo.\n2. Cierra como si abrazaras un árbol grande.\n3. Aprieta el pecho al cerrar.\n4. Regresa controlado sin rebote.',
+    cues: 'Abraza con el pecho · Codos fijos · Pausa y aprieta al cerrar',
+    errores: 'Convertir en press (doblar codos) · Demasiado peso · Rebote en la apertura',
+    seguridad: 'Mantén ligera flexión de codo para proteger el bíceps.'
+  },
+  'Aperturas': {
+    objetivo: 'Aislamiento del pecho.',
+    preparacion: 'Poleas a altura de hombros, de pie en el centro.',
+    ejecucion: '1. Abre brazos semiflexionados.\n2. Cierra abrazando con el pecho.\n3. Aprieta y regresa controlado.',
+    cues: 'Abraza con el pecho · Codos fijos',
+    errores: 'Convertir en press · Peso excesivo · Rebote',
+    seguridad: 'Ligera flexión de codo siempre.'
+  },
+  'Aperturas polea': {
+    objetivo: 'Aislamiento del pecho.',
+    preparacion: 'Poleas a altura de hombros.',
+    ejecucion: '1. Abre semiflexionado.\n2. Cierra y aprieta.\n3. Regresa controlado.',
+    cues: 'Abraza con el pecho · Pausa al cerrar',
+    errores: 'Convertir en press · Rebote',
+    seguridad: 'Ligera flexión de codo.'
+  },
+  'Curl mancuernas alterno': {
+    objetivo: 'Bíceps braquial y braquiorradial.',
+    preparacion: 'De pie o sentado. Espalda neutra. Codos pegados al torso.',
+    ejecucion: '1. Codos fijos al costado.\n2. Sube la mancuerna con supinación de muñeca.\n3. Aprieta el bíceps arriba.\n4. Baja lento (3 segundos).',
+    cues: 'Codos fijos · No balancees el torso · Aprieta arriba',
+    errores: 'Balancear el torso · Mover el codo hacia adelante · Bajar demasiado rápido',
+    seguridad: 'Si hay molestia en el codo, reduce la carga.'
+  },
+  'Curl mancuernas': {
+    objetivo: 'Bíceps braquial.',
+    preparacion: 'De pie o sentado. Codos pegados al torso.',
+    ejecucion: '1. Codos fijos.\n2. Sube con supinación.\n3. Aprieta arriba.\n4. Baja lento.',
+    cues: 'Codos fijos · No balancees · Aprieta arriba',
+    errores: 'Balanceo · Codo adelante · Bajada rápida',
+    seguridad: 'Reduce carga si hay molestia en codo.'
+  },
+  'Curl mancuerna': {
+    objetivo: 'Bíceps braquial.',
+    preparacion: 'De pie, codo pegado al torso.',
+    ejecucion: '1. Sube con supinación.\n2. Aprieta arriba.\n3. Baja lento.',
+    cues: 'Codo fijo · Supina al subir',
+    errores: 'Balanceo · Codo hacia adelante',
+    seguridad: 'Carga adecuada para mantener técnica.'
+  },
+  'Extensión cuerda polea': {
+    objetivo: 'Tríceps (bajo estrés articular en el codo).',
+    preparacion: 'Polea alta con cuerda. Codos pegados al cuerpo a 90°.',
+    ejecucion: '1. Codos fijos al costado.\n2. Empuja la cuerda hacia abajo hasta extensión completa.\n3. Separa ligeramente las puntas al final.\n4. Regresa controlado.',
+    cues: 'Codos pegados · Separa la cuerda al final · No muevas los hombros',
+    errores: 'Mover hombros hacia adelante · Bloquear codo con fuerza · Codos que se separan',
+    seguridad: 'Si hay dolor en el codo, reduce la carga.'
+  },
+  'Extensión polea': {
+    objetivo: 'Tríceps.',
+    preparacion: 'Polea alta. Codos pegados a 90°.',
+    ejecucion: '1. Codos fijos.\n2. Empuja hacia abajo hasta extensión.\n3. Regresa controlado.',
+    cues: 'Codos pegados · No muevas hombros',
+    errores: 'Hombros hacia adelante · Codos separados',
+    seguridad: 'Reduce carga si hay dolor en codo.'
+  },
+  'Extensión polea agarre inverso': {
+    objetivo: 'Tríceps (cabeza larga), menor estrés en codo.',
+    preparacion: 'Polea alta con barra recta o EZ. Agarre supino (palmas arriba). Codos pegados.',
+    ejecucion: '1. Codos fijos.\n2. Empuja hacia abajo.\n3. Muñecas neutras.\n4. Regresa controlado.',
+    cues: 'Muñecas neutras · Codos fijos · Extiende completo',
+    errores: 'Doblar muñecas · Separar codos',
+    seguridad: 'Mejor opción si hay molestia con agarre prono.'
+  },
+  'Hack Squat': {
+    objetivo: 'Cuádriceps (énfasis en vasto medial), glúteos y aductores.',
+    preparacion: 'Espalda y cabeza completamente apoyadas. Hombros bajo las almohadillas. Pies al ancho de hombros, ligeramente hacia afuera, en la parte central-alta de la plataforma.',
+    ejecucion: '1. Desbloquea los seguros laterales.\n2. Baja controlado hasta muslos paralelos (90° rodilla).\n3. Empuja con toda la planta del pie, énfasis en talones.\n4. No bloquees las rodillas arriba.\n5. Bloquea seguros al terminar la serie.',
+    cues: 'Rodillas siguen el pie · Talones empujan · Espalda pegada siempre · No bloquees rodillas',
+    errores: 'Rodillas hacia dentro · Cadera que se despega · Bloquear rodillas · Levantar talones · Recorrido corto',
+    seguridad: 'Si la rodilla molesta, sube la posición de los pies en la plataforma.'
+  },
+  'Curl femoral': {
+    objetivo: 'Isquiotibiales (bíceps femoral, semitendinoso, semimembranoso).',
+    preparacion: 'Tumbado, rodillas alineadas con el pivote. Rodillos sobre los tobillos.',
+    ejecucion: '1. Flexiona llevando talones hacia glúteos.\n2. Pausa 1 segundo en contracción máxima.\n3. Baja lento (3 segundos).\n4. Sin rebote abajo.',
+    cues: 'Talones hacia glúteos · Pausa arriba · Controla la bajada',
+    errores: 'Levantar las caderas · Soltar el peso rápido · Recorrido incompleto',
+    seguridad: 'Si hay tirantez en el muslo posterior, reduce la carga.'
+  },
+  'Patada glúteo máquina': {
+    objetivo: 'Glúteo mayor con aislamiento.',
+    preparacion: 'Rodilla de apoyo en almohadilla. Cadera alineada. Core activo.',
+    ejecucion: '1. Empuja hacia atrás y arriba con el talón.\n2. Pelvis estable, no rotar.\n3. Contracción máxima 1 segundo.\n4. Regresa controlado.',
+    cues: 'Empuja con el talón · Pelvis estable · Aprieta el glúteo arriba',
+    errores: 'Rotar la cadera · Usar impulso · Bajar rápido',
+    seguridad: 'No hiperextender la zona lumbar al final.'
+  },
+  'Extensión cuádriceps': {
+    objetivo: 'Aislamiento del cuádriceps.',
+    preparacion: 'Asiento con rodilla alineada al pivote.',
+    ejecucion: '1. Extiende hasta casi completa extensión.\n2. Pausa 1 segundo.\n3. Baja lento (3 segundos).',
+    cues: 'Aprieta el cuádriceps arriba · Controla la bajada · No bloquees la rodilla',
+    errores: 'Bloquear rodilla · Bajar sin control · Recorrido incompleto',
+    seguridad: 'Reduce carga si hay molestia en la rótula.'
+  },
+  'Extensión de cuádriceps': {
+    objetivo: 'Aislamiento del cuádriceps.',
+    preparacion: 'Rodilla alineada con el pivote.',
+    ejecucion: '1. Extiende hasta casi completa extensión.\n2. Pausa 1s.\n3. Baja controlado.',
+    cues: 'Aprieta arriba · Controla la bajada · No bloquees',
+    errores: 'Bloquear rodilla · Bajada sin control',
+    seguridad: 'Reduce rango si hay molestia en rótula.'
+  },
+  'Extensión inversa': {
+    objetivo: 'Glúteos e isquiotibiales con descarga lumbar.',
+    preparacion: 'Tumbado boca abajo, caderas al borde del banco. Piernas colgando.',
+    ejecucion: '1. Eleva piernas hasta la horizontal con pelvis estable.\n2. Aprieta glúteos arriba.\n3. Baja controlado sin balanceo.',
+    cues: 'Pelvis fija · Aprieta glúteos arriba · Sin balanceo',
+    errores: 'Balancear para ayudarse · Hiperextender la lumbar · Bajar sin control',
+    seguridad: 'Buena opción si hay molestia lumbar con otros ejercicios.'
+  },
+  'Elevaciones talón': {
+    objetivo: 'Gemelos (gastrocnemio y sóleo).',
+    preparacion: 'Antepié en el borde de una plataforma. Rodillas ligeramente flexionadas.',
+    ejecucion: '1. Baja talones completamente para estirar el gemelo.\n2. Sube a puntillas hasta la máxima contracción.\n3. Pausa 1 segundo arriba.\n4. Baja lento sin rebote.',
+    cues: 'Sube todo lo que puedas · Pausa arriba · Baja completo',
+    errores: 'Rebote en la parte baja · No llegar a rango completo · Rodillas muy flexionadas',
+    seguridad: 'Progresión gradual para evitar sobrecarga del tendón de Aquiles.'
+  },
+  'Jalón agarre neutro': {
+    objetivo: 'Dorsal ancho, bíceps y romboides.',
+    preparacion: 'Agarre neutro (palmas enfrentadas). Pecho alto, ligera inclinación atrás. Muslos bajo los rodillos.',
+    ejecucion: '1. Tira hacia el pecho con el pecho alto.\n2. Lleva codos hacia las costillas.\n3. Contrae el dorsal abajo.\n4. Regresa controlado.',
+    cues: 'Pecho alto · Codos a costillas · Aprieta el dorsal abajo',
+    errores: 'Tirar con los brazos en lugar del dorsal · Inclinar demasiado el torso · Subir sin control',
+    seguridad: 'No hiperextender el codo al subir.'
+  },
+  'Jalón neutro': {
+    objetivo: 'Dorsal ancho, bíceps y romboides.',
+    preparacion: 'Agarre neutro, pecho alto, ligera inclinación atrás.',
+    ejecucion: '1. Tira hacia el pecho.\n2. Codos a costillas.\n3. Contrae el dorsal.\n4. Regresa controlado.',
+    cues: 'Pecho alto · Codos a costillas · Aprieta el dorsal',
+    errores: 'Tirar con brazos · Inclinar demasiado · Sin control al subir',
+    seguridad: 'No hiperextender el codo.'
+  },
+  'Remo máquina pecho apoyado': {
+    objetivo: 'Espalda media (romboides, trapecio medio) y dorsal.',
+    preparacion: 'Pecho apoyado en el soporte. Agarre neutro o prono. Escápulas sin elevar.',
+    ejecucion: '1. Tira hacia el torso con pecho apoyado.\n2. Retracción escapular completa al final.\n3. Regresa lento.',
+    cues: 'Retrae escápulas · Pecho apoyado siempre · Codos cerca del cuerpo',
+    errores: 'Separar el pecho del soporte · Sin retracción escapular · Bajada sin control',
+    seguridad: 'Ajusta el asiento para que el pecho quede bien apoyado.'
+  },
+  'Remo máquina': {
+    objetivo: 'Espalda media y dorsal.',
+    preparacion: 'Pecho apoyado, agarre firme.',
+    ejecucion: '1. Tira hacia el torso con retracción escapular.\n2. Regresa controlado.',
+    cues: 'Retrae escápulas · Codos al cuerpo',
+    errores: 'Separar pecho del soporte · Sin retracción escapular',
+    seguridad: 'Ajusta el asiento correctamente.'
+  },
+  'Face pull': {
+    objetivo: 'Deltoide posterior, manguito rotador y estabilidad escapular.',
+    preparacion: 'Polea alta con cuerda a la altura de la frente. Ligera inclinación hacia atrás.',
+    ejecucion: '1. Tira la cuerda hacia la cara con codos altos.\n2. Pulgares quedan detrás de las orejas.\n3. Pausa 1 segundo.\n4. Regresa controlado.',
+    cues: 'Codos altos · Separa las manos al final · Pulgares atrás',
+    errores: 'Codos bajos · No separar las manos · Peso excesivo con recorrido corto',
+    seguridad: 'Ejercicio de salud del hombro — prioriza técnica sobre carga.'
+  },
+  'Face pull polea': {
+    objetivo: 'Deltoide posterior y estabilidad escapular.',
+    preparacion: 'Polea alta con cuerda a la altura de la frente.',
+    ejecucion: '1. Tira hacia la cara con codos altos.\n2. Separa las manos al final.\n3. Pausa y regresa controlado.',
+    cues: 'Codos altos · Separa las manos · Pulgares atrás',
+    errores: 'Codos bajos · Sin separación · Peso excesivo',
+    seguridad: 'Prioriza técnica sobre carga.'
+  },
+  'Curl inclinado': {
+    objetivo: 'Bíceps en estiramiento (mayor reclutamiento de la cabeza larga).',
+    preparacion: 'Banco inclinado 45-60°. Brazos colgando. Codos fijos.',
+    ejecucion: '1. Brazos extendidos al inicio.\n2. Sube sin mover el codo hacia adelante.\n3. Contracción máxima arriba.\n4. Baja lento hasta estiramiento completo.',
+    cues: 'Codo fijo · No adelantes el codo · Estira completo abajo',
+    errores: 'Mover el codo hacia adelante · No llegar a estiramiento · Balanceo del cuerpo',
+    seguridad: 'Mayor tensión en estiramiento — empieza con carga moderada.'
+  },
+  'Curl inclinado mancuernas': {
+    objetivo: 'Bíceps en estiramiento (énfasis en cabeza larga).',
+    preparacion: 'Banco inclinado 45-60°. Brazos colgando. Codos fijos.',
+    ejecucion: '1. Sube sin mover el codo.\n2. Contrae arriba.\n3. Baja hasta estiramiento completo.',
+    cues: 'Codo fijo · Estira completo abajo',
+    errores: 'Codo hacia adelante · Sin estiramiento completo',
+    seguridad: 'Carga moderada — mayor tensión que el curl convencional.'
+  },
+  'Bird dog': {
+    objetivo: 'Estabilidad lumbar, core anti-rotacional y glúteos.',
+    preparacion: 'A cuatro patas. Rodillas bajo caderas, manos bajo hombros. Columna neutral.',
+    ejecucion: '1. Extiende simultáneamente brazo derecho y pierna izquierda.\n2. Pelvis estable y horizontal, sin rotar.\n3. Sostén 2-3 segundos.\n4. Regresa controlado y alterna.',
+    cues: 'Pelvis no rota · Alarga el cuerpo · Abdomen firme · Columna neutral',
+    errores: 'Rotar la cadera · Hiperextender la lumbar · Movimiento demasiado rápido',
+    seguridad: 'Si hay molestia lumbar, reduce el rango de extensión.'
+  },
+  'Pallof press': {
+    objetivo: 'Core anti-rotacional (oblicuos, transverso del abdomen).',
+    preparacion: 'De pie de lado a la polea, a la altura del pecho. Pies al ancho de caderas.',
+    ejecucion: '1. Mango contra el pecho.\n2. Empuja hacia adelante extendiendo los brazos.\n3. Mantén 1-2s resistiendo la rotación.\n4. Regresa controlado al pecho.',
+    cues: 'Resiste la rotación · Abdomen firme · No gires la cadera',
+    errores: 'Permitir que la cadera rote · Demasiado peso · Movimiento muy rápido',
+    seguridad: 'La carga debe permitir mantener posición estática sin compensación.'
+  },
+  'Pallof': {
+    objetivo: 'Core anti-rotacional.',
+    preparacion: 'De lado a la polea, altura del pecho.',
+    ejecucion: '1. Empuja hacia adelante.\n2. Mantén 1-2s.\n3. Regresa controlado.',
+    cues: 'Resiste la rotación · Abdomen firme',
+    errores: 'Cadera que rota · Demasiado peso',
+    seguridad: 'Carga que permita resistencia sin compensación.'
+  },
+  'Plancha lateral': {
+    objetivo: 'Oblicuos, cuadrado lumbar y estabilidad lateral del core.',
+    preparacion: 'Apoyado en un codo (bajo el hombro) y el lateral del pie. Cuerpo recto.',
+    ejecucion: '1. Eleva la cadera hasta que el cuerpo forme una línea recta.\n2. Mantén el tiempo indicado.\n3. No dejes caer la cadera ni rotar el torso.',
+    cues: 'Cadera arriba · Cuerpo recto · Abdomen apretado',
+    errores: 'Cadera que cae · Rotar el torso · Codo mal posicionado',
+    seguridad: 'Si hay molestia en el hombro, apoya en la mano con codo extendido.'
+  },
+};
+const PHASE_INFO = {
+  1:{label:"Adaptación Técnica",color:"#00CFFF",desc:"Carga base, RPE moderado, énfasis en técnica perfecta"},
+  2:{label:"Progresión",color:"#BFFF00",desc:"Incremento moderado de carga, técnica estable"},
+  3:{label:"Progresión Fuerte",color:"#BFFF00",desc:"Incremento adicional, mayor activación neuromuscular"},
+  4:{label:"Intensificación",color:"#FF0033",desc:"Menos reps, más tensión. Aparecen Myo-reps"},
+  5:{label:"Intensificación Máxima",color:"#FF0033",desc:"+1 serie, Rest-pause, máximo estímulo sin llegar al fallo"},
+  6:{label:"Deload",color:"#8A8A8A",desc:"Reducción de volumen e intensidad, recuperación del SNC"},
+};
+
+function rpeColor(rpe){
+  if(rpe<=6) return "#6b6b85";
+  if(rpe<7.5) return "#FF0033";
+  if(rpe<8.5) return "#BFFF00";
+  if(rpe<9) return "#ffa502";
+  return "#ff4757";
+}
+function stressClass(s){
+  s = s.toLowerCase();
+  if(s.includes("alto")||s.includes("máx")) return "stress-high";
+  if(s.includes("mod")) return "stress-mid";
+  return "stress-low";
+}
+function changeBadge(c){
+  c = c.toLowerCase();
+  if(c==="igual"||c==="base") return `<span class="change-badge" style="background:rgba(107,107,133,.2);color:var(--muted);">${c}</span>`;
+  if(c.includes("reducc")||c.includes("menos")||c.includes("-rep")||c.includes("deload")) return `<span class="change-badge" style="background:rgba(107,107,133,.15);color:var(--muted);">${c}</span>`;
+  return `<span class="change-badge" style="background:rgba(191,255,0,.15);color:var(--accent);">${c}</span>`;
+}
+
+// ── LOAD STORAGE ─────────────────────────────────────────────
+// ── VOLUME CALCULATION ───────────────────────────────────────
+function parseSeriesReps(seriesStr) {
+  // Parses "4x8" → {sets:4, reps:8}. Ignores time-based like "3x30s"
+  if(!seriesStr) return null;
+  const m = seriesStr.match(/^(\d+)x(\d+)$/);
+  if(!m) return null;
+  return { sets: parseInt(m[1]), reps: parseInt(m[2]) };
+}
+
+function calcWeekVolume(sem) {
+  // Sum of (load × sets × reps) for all exercises in a week that have a saved load
+  const all = getAllLoads();
+  let total = 0;
+  DATA.forEach(function(r) {
+    if(r[0] !== sem) return;
+    const ejercicio = r[3];
+    const seriesStr = r[4];
+    const key = loadKey(sem, r[1], ejercicio);
+    const entry = all[key];
+    if(!entry) return;
+    const lb = entry.lb;
+    const sr = parseSeriesReps(seriesStr);
+    if(sr && lb > 0) {
+      total += lb * sr.sets * sr.reps;
+    }
+  });
+  return Math.round(total);
+}
+
+function calcTotalVolume() {
+  let total = 0;
+  for(let s = 1; s <= 6; s++) total += calcWeekVolume(s);
+  return total;
+}
+
+// ── LOAD STORAGE — localStorage ─────────────────────────────
+const LS_KEY = 'ham_m2_loads';
+
+function getAllLoads(){
+  try { return JSON.parse(localStorage.getItem(LS_KEY)||'{}'); }
+  catch(e){ return {}; }
+}
+function setAllLoads(obj){
+  try { localStorage.setItem(LS_KEY, JSON.stringify(obj)); } catch(e){}
+}
+function loadKey(sem, dia, ejercicio) {
+  return `s${sem}_d${dia}_${ejercicio.replace(/\s+/g,'_').toLowerCase()}`;
+}
+function saveLoad(sem, dia, ejercicio, val, inputEl) {
+  const key = loadKey(sem, dia, ejercicio);
+  const all = getAllLoads();
+  if(val && String(val).trim() !== '') {
+    all[key] = {lb: parseFloat(val), sem: sem, dia: dia, ejercicio: ejercicio, ts: Date.now()};
+    setAllLoads(all);
+    inputEl.classList.add('saved');
+    setTimeout(() => inputEl.classList.remove('saved'), 800);
+    if(document.getElementById('page-myloads').classList.contains('active')) renderMyLoads();
+  } else {
+    delete all[key];
+    setAllLoads(all);
+  }
+}
+function getLoad(sem, dia, ejercicio) {
+  const all = getAllLoads();
+  const entry = all[loadKey(sem, dia, ejercicio)];
+  return entry ? entry.lb : '';
+}
+function confirmClearLoads(){
+  showConfirm(
+    '¿Borrar cargas?',
+    'Se eliminarán todos los registros de carga. Esta acción no se puede deshacer.',
+    function(){
+      localStorage.removeItem(LS_KEY);
+      renderMyLoads();
+    }
+  );
+}
+
+
+// ── CONFIRM MODAL ─────────────────────────────────────────────
+let _confirmCallback = null;
+function showConfirm(title, msg, callback){
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  _confirmCallback = callback;
+  document.getElementById('confirm-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeConfirm(){
+  document.getElementById('confirm-modal').classList.remove('open');
+  document.body.style.overflow = '';
+  _confirmCallback = null;
+}
+function execConfirm(){
+  const cb = _confirmCallback;  // save before closeConfirm nulls it
+  closeConfirm();
+  if(cb) cb();
+}
+
+// ── NAV ──────────────────────────────────────────────────────
+function showPage(id, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  (el||event.target).classList.add('active');
+  if(id==='routine') renderRoutine();
+  if(id==='workout') renderWorkout();
+  if(id==='myloads') renderMyLoads();
+  if(id==='tracking') renderTracking();
+}
+
+function goToWeek(w){
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav-tab')[2].classList.add('active');
+  showPageDirect('workout');
+  // set week
+  selectedWeek = w;
+  document.querySelectorAll('#wk-sel-grp .filter-btn').forEach((b,i)=>{
+    b.classList.toggle('active', i===w-1);
+  });
+  renderWorkout();
+}
+function showPageDirect(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+}
+
+// ── ROUTINE TABLE ─────────────────────────────────────────────
+let filterWeek = 'all', filterDay = 'all';
+
+function filterRoutine(type, val, el){
+  if(type==='week'){
+    filterWeek = val;
+    document.querySelectorAll('#week-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  } else {
+    filterDay = val;
+    document.querySelectorAll('#day-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  }
+  el.classList.add('active');
+  renderRoutine();
+}
+
+function renderRoutine(){
+  const rows = DATA.filter(r => {
+    if(filterWeek!=='all' && r[0]!==filterWeek) return false;
+    if(filterDay!=='all' && r[1]!==filterDay) return false;
+    return true;
+  });
+  document.getElementById('routine-count').textContent = `${rows.length} ejercicio${rows.length!==1?'s':''} encontrado${rows.length!==1?'s':''}`;
+  const mc = MUSCLE_COLORS;
+  const tbody = document.getElementById('routine-tbody');
+  tbody.innerHTML = rows.map(r=>{
+    const [sem,dia,musculo,ejercicio,series,metodo,desc,cambio,rpe,estres,cues,rec] = r;
+    const mc2 = mc[musculo]||{bg:"rgba(191,255,0,.06)",color:"#888"};
+    const phase = PHASE_INFO[sem];
+    return `<tr data-week="${sem}" data-day="${dia}">
+      <td><span style="font-family:monospace;font-size:12px;color:${phase.color};font-weight:600;">S${sem}</span></td>
+      <td><span style="font-family:monospace;font-size:12px;color:var(--muted);">D${dia}</span></td>
+      <td><span class="muscle-badge" style="background:${mc2.bg};color:${mc2.color};">${musculo}</span></td>
+      <td style="font-weight:500;max-width:180px;">${ejercicio}</td>
+      <td><span class="series-badge">${series}</span></td>
+      <td><span class="method-tag">${metodo}</span></td>
+      <td><span class="rest-chip">${desc}″</span></td>
+      <td><span class="rpe-chip" style="background:${rpeColor(rpe)}22;color:${rpeColor(rpe)};">${rpe}</span></td>
+      <td>${changeBadge(cambio)}</td>
+      <td><span class="stress-dot ${stressClass(estres)}"></span></td>
+      <td>
+        <div class="load-wrap">
+          <input type="number" min="0" step="2.5"
+            class="load-input"
+            placeholder="— lb"
+            value="${getLoad(sem,dia,ejercicio)}"
+            onchange="saveLoad(${sem},${dia},'${ejercicio.replace(/'/g,"\\'")}',this.value,this)"
+            oninput="saveLoad(${sem},${dia},'${ejercicio.replace(/'/g,"\\'")}',this.value,this)"
+          />
+          <span class="load-unit">lb</span>
+        </div>
+      </td>
+      <td class="cue-text">${cues}</td>
+      <td class="rec-text">${rec}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ── WORKOUT CARDS ─────────────────────────────────────────────
+let selectedWeek = 1, selectedDay = 1;
+
+function selectWkDay(type, val, el){
+  if(type==='week'){
+    selectedWeek = val;
+    document.querySelectorAll('#wk-sel-grp .filter-btn').forEach(b=>b.classList.remove('active'));
+  } else {
+    selectedDay = val;
+    document.querySelectorAll('#day-selector .day-btn').forEach(b=>b.classList.remove('active'));
+  }
+  el.classList.add('active');
+  renderWorkout();
+}
+
+function renderWorkout(){
+  const phase = PHASE_INFO[selectedWeek];
+  const banner = document.getElementById('workout-phase-banner');
+  banner.innerHTML = '<span style="color:'+phase.color+';font-weight:700;letter-spacing:1px;">SEMANA '+selectedWeek+' · '+phase.label.toUpperCase()+'</span>'
+    + '<span style="color:var(--muted);margin-left:16px;">'+phase.desc+'</span>';
+  banner.style.borderColor = phase.color+'44';
+
+  const rows = DATA.filter(function(r){ return r[0]===selectedWeek && r[1]===selectedDay; });
+  const container = document.getElementById('workout-cards');
+  container.innerHTML = '';
+
+  // ── Exercise cards ──────────────────────────────────
+  rows.forEach(function(r, i){
+    const sem=r[0], dia=r[1], musculo=r[2], ejercicio=r[3], series=r[4],
+          metodo=r[5], desc=r[6], cambio=r[7], rpe=r[8], estres=r[9], cues=r[10], rec=r[11];
+    const mc2 = MUSCLE_COLORS[musculo] || {bg:'rgba(191,255,0,.06)',color:'#888'};
+
+    const card = document.createElement('div');
+    card.className = 'ex-card';
+    card.style.animationDelay = (i*0.05)+'s';
+
+    // Header row: name + info button
+    const nameRow = document.createElement('div');
+    nameRow.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px;';
+    
+    const nameEl = document.createElement('div');
+    nameEl.className = 'ex-name';
+    nameEl.style.marginBottom = '0';
+    nameEl.textContent = ejercicio;
+    nameRow.appendChild(nameEl);
+
+    if(EXERCISE_INFO[ejercicio]){
+      const infoBtn = document.createElement('button');
+      infoBtn.className = 'ex-info-btn';
+      infoBtn.textContent = '📋 Ver ejercicio';
+      infoBtn.style.cssText = 'display:block !important;visibility:visible !important;opacity:1 !important;pointer-events:auto !important;';
+      infoBtn.onclick = function(){ openExModal(ejercicio); };
+      nameRow.appendChild(infoBtn);
+    } else {
+    }
+
+    // Body
+    const exBody = document.createElement('div');
+    exBody.className = 'ex-body';
+    exBody.appendChild(nameRow);
+
+    // Meta badges
+    const meta = document.createElement('div');
+    meta.className = 'ex-meta';
+    meta.innerHTML = '<span class="muscle-badge" style="background:'+mc2.bg+';color:'+mc2.color+';">'+musculo+'</span>'
+      + '<span class="method-tag">'+metodo+'</span>'
+      + changeBadge(cambio);
+    exBody.appendChild(meta);
+
+    // Cues
+    const cuesDiv = document.createElement('div');
+    cuesDiv.className = 'ex-cues';
+    cuesDiv.innerHTML = '<div class="ex-cue-block"><div class="ex-cue-label">Cues técnicos</div><div class="ex-cue-val">💬 '+cues+'</div></div>'
+      + '<div class="ex-cue-block"><div class="ex-cue-label">Recomendación</div><div class="ex-cue-val">⚡ '+rec+'</div></div>'
+      + '<div class="ex-cue-block"><div class="ex-cue-label">Estrés articular</div><div class="ex-cue-val"><span class="stress-dot '+stressClass(estres)+'"></span> '+estres+'</div></div>';
+    exBody.appendChild(cuesDiv);
+    card.appendChild(exBody);
+
+    // Right panel
+    const exRight = document.createElement('div');
+    exRight.className = 'ex-right';
+    // Series
+    const seriesDiv = document.createElement('div');
+    const seriesNum = document.createElement('div');
+    seriesNum.style.cssText = 'font-size:32px;font-weight:900;color:var(--accent);line-height:1;';
+    seriesNum.textContent = series;
+    const seriesLbl = document.createElement('div');
+    seriesLbl.style.cssText = 'font-size:10px;color:var(--muted);letter-spacing:1px;text-align:right;';
+    seriesLbl.textContent = 'SERIES';
+    seriesDiv.appendChild(seriesNum);
+    seriesDiv.appendChild(seriesLbl);
+    exRight.appendChild(seriesDiv);
+    // RPE chip
+    const rpeSpan = document.createElement('span');
+    rpeSpan.className = 'rpe-chip';
+    rpeSpan.style.cssText = 'background:'+rpeColor(rpe)+'22;color:'+rpeColor(rpe)+';padding:4px 10px;width:auto;';
+    rpeSpan.textContent = 'RPE '+rpe;
+    exRight.appendChild(rpeSpan);
+    // Load input
+    const loadWrap = document.createElement('div');
+    loadWrap.className = 'card-load-wrap';
+    const loadLbl = document.createElement('span');
+    loadLbl.className = 'card-load-label';
+    loadLbl.textContent = 'Carga';
+    const loadInp = document.createElement('input');
+    loadInp.type = 'number'; loadInp.min = '0'; loadInp.step = '2.5';
+    loadInp.className = 'card-load-input'; loadInp.placeholder = 'lb';
+    const sv = getLoad(sem,dia,ejercicio);
+    if(sv !== '') loadInp.value = sv;
+    loadInp.onchange = (function(s,d,e){ return function(){ saveLoad(s,d,e,this.value,this); }; })(sem,dia,ejercicio);
+    loadInp.oninput  = (function(s,d,e){ return function(){ saveLoad(s,d,e,this.value,this); }; })(sem,dia,ejercicio);
+    loadWrap.appendChild(loadLbl);
+    loadWrap.appendChild(loadInp);
+    exRight.appendChild(loadWrap);
+
+    // Timer button
+    if(desc){
+      const timerBtn = document.createElement('button');
+      timerBtn.className = 'timer-preset';
+      timerBtn.style.padding = '6px 12px';
+      timerBtn.textContent = '⏱ '+desc+'″';
+      timerBtn.onclick = function(){
+        setTimer(desc);
+        document.getElementById('timer-modal').classList.add('open');
+      };
+      exRight.appendChild(timerBtn);
+    }
+    card.appendChild(exRight);
+    container.appendChild(card);
+
+  });
+
+  // ── Check de sesión completada ───────────────────────
+  const doneKey = 'done_s'+selectedWeek+'_d'+selectedDay;
+  const feelKey = 'feel_s'+selectedWeek+'_d'+selectedDay;
+  const isDone = !!getTrackingItem(doneKey);
+  const feelData = getTrackingItem(feelKey);
+
+  const completeDiv = document.createElement('div');
+  completeDiv.className = 'day-complete-wrap' + (isDone ? ' completed' : '');
+  completeDiv.id = 'complete-wrap';
+
+  const completeInfo = document.createElement('div');
+  const completeTitle = document.createElement('div');
+  completeTitle.className = 'complete-label';
+  completeTitle.textContent = isDone
+    ? '✅ Sesión completada — S'+selectedWeek+' · Día '+selectedDay
+    : '¿Completaste esta sesión?';
+  completeInfo.appendChild(completeTitle);
+  if(isDone){
+    const ts = getTrackingItem(doneKey+'-ts');
+    if(ts){
+      const tsDiv = document.createElement('div');
+      tsDiv.style.cssText = 'font-size:12px;color:var(--muted);margin-top:4px;';
+      tsDiv.textContent = 'Registrado: '+new Date(ts).toLocaleDateString('es-ES');
+      completeInfo.appendChild(tsDiv);
+    }
+  }
+  const completeBtn = document.createElement('button');
+  completeBtn.className = 'complete-btn'+(isDone?' done':'');
+  completeBtn.textContent = isDone ? '✓ Completado' : '☐ Marcar como completado';
+  completeBtn.onclick = function(){ toggleDayComplete(selectedWeek, selectedDay); };
+  completeDiv.appendChild(completeInfo);
+  completeDiv.appendChild(completeBtn);
+  container.appendChild(completeDiv);
+
+  // ── Cómo me sentí ────────────────────────────────────
+  const feelDiv = document.createElement('div');
+  feelDiv.className = 'sentiment-wrap';
+  feelDiv.id = 'feel-wrap';
+
+  const feelLbl = document.createElement('div');
+  feelLbl.className = 'sentiment-label';
+  feelLbl.textContent = '¿Cómo te sentiste hoy?';
+  feelDiv.appendChild(feelLbl);
+
+  // Emojis
+  const emojiRow = document.createElement('div');
+  emojiRow.className = 'emoji-row';
+  ['😫','😓','😐','🙂','💪','🔥'].forEach(function(e){
+    const btn = document.createElement('button');
+    btn.className = 'emoji-btn'+(feelData&&feelData.emoji===e?' selected':'');
+    btn.textContent = e;
+    btn.onclick = function(){ selectEmoji(e, btn); };
+    emojiRow.appendChild(btn);
+  });
+  feelDiv.appendChild(emojiRow);
+
+  // RPE label
+  const rpeLbl = document.createElement('div');
+  rpeLbl.style.cssText = 'font-size:11px;color:var(--muted);margin-bottom:8px;letter-spacing:1px;';
+  rpeLbl.textContent = 'RPE percibido del día';
+  feelDiv.appendChild(rpeLbl);
+
+  // RPE buttons
+  const rpeRow = document.createElement('div');
+  rpeRow.className = 'rpe-feel-row';
+  [6,7,7.5,8,8.5,9,10].forEach(function(r){
+    const btn = document.createElement('button');
+    btn.className = 'rpe-feel-btn'+(feelData&&feelData.rpe==r?' selected':'');
+    btn.textContent = r;
+    btn.onclick = function(){ selectRpeFeel(r, btn); };
+    rpeRow.appendChild(btn);
+  });
+  feelDiv.appendChild(rpeRow);
+
+  // Note textarea
+  const noteArea = document.createElement('textarea');
+  noteArea.className = 'feel-note';
+  noteArea.id = 'feel-note-input';
+  noteArea.rows = 2;
+  noteArea.placeholder = 'Nota opcional (fatiga, dolor, motivación...)';
+  noteArea.value = (feelData&&feelData.nota) ? feelData.nota : '';
+  feelDiv.appendChild(noteArea);
+
+  // Save button
+  // Button row
+  const feelBtnRow = document.createElement('div');
+  feelBtnRow.style.cssText = 'display:flex;gap:10px;margin-top:10px;';
+
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'save-feel-btn';
+  saveBtn.style.flex = '1';
+  saveBtn.textContent = 'Guardar sensación';
+  saveBtn.onclick = function(){ saveFeel(selectedWeek, selectedDay); };
+  feelBtnRow.appendChild(saveBtn);
+
+  // Only show delete button if there's already a saved entry
+  if(feelData){
+    const delBtn = document.createElement('button');
+    delBtn.style.cssText = 'padding:9px 16px;border-radius:8px;border:1px solid var(--danger);background:transparent;color:var(--danger);font-family:\'DM Sans\',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:all .15s;';
+    delBtn.textContent = '🗑 Borrar';
+    delBtn.onmouseenter = function(){ this.style.background='rgba(255,71,87,.1)'; };
+    delBtn.onmouseleave = function(){ this.style.background='transparent'; };
+    delBtn.onclick = function(){ deleteFeel(selectedWeek, selectedDay); };
+    feelBtnRow.appendChild(delBtn);
+  }
+  feelDiv.appendChild(feelBtnRow);
+
+  container.appendChild(feelDiv);
+}
+
+
+// ── TIMER ─────────────────────────────────────────────────────
+let timerSecs = 90, timerMax = 90, timerRunning = false, timerInterval = null;
+
+function toggleTimer(){
+  const m = document.getElementById('timer-modal');
+  m.classList.toggle('open');
+}
+function setTimer(s){
+  timerSecs = s; timerMax = s; timerRunning = false;
+  clearInterval(timerInterval);
+  updateTimerDisplay();
+}
+function startTimer(){
+  if(timerRunning){ clearInterval(timerInterval); timerRunning=false; return; }
+  timerRunning = true;
+  timerInterval = setInterval(()=>{
+    if(timerSecs<=0){ clearInterval(timerInterval); timerRunning=false; timerSecs=timerMax; updateTimerDisplay(); return; }
+    timerSecs--;
+    updateTimerDisplay();
+  },1000);
+}
+function resetTimer(){
+  clearInterval(timerInterval); timerRunning=false; timerSecs=timerMax;
+  updateTimerDisplay();
+}
+function updateTimerDisplay(){
+  const m = Math.floor(timerSecs/60), s = timerSecs%60;
+  document.getElementById('timer-display').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+// ── MIS CARGAS ────────────────────────────────────────────────
+const PHASE_COLORS_MC = {
+  1:'#FF0033', 2:'#BFFF00', 3:'#BFFF00', 4:'#BFFF00', 5:'#BFFF00', 6:'#6b6b85'
+};
+let loadsFilterDay = 'all';
+let loadsSelExercise = null;
+
+function renderMyLoads(){
+  const all = getAllLoads();
+  const entries = Object.values(all);
+
+  const exerciseSet = new Set(entries.map(e=>e.ejercicio));
+  const totalRegistros = entries.length;
+  const maxLoad = entries.length ? Math.max(...entries.map(e=>e.lb)) : 0;
+  const exercisesWithData = exerciseSet.size;
+
+  let mejora = '—';
+  exerciseSet.forEach(ex => {
+    const exE = entries.filter(e=>e.ejercicio===ex).sort((a,b)=>a.sem-b.sem);
+    if(exE.length>=2){
+      const delta = exE[exE.length-1].lb - exE[0].lb;
+      if(delta>0) mejora = `+${delta} lb en ${ex}`;
+    }
+  });
+
+  // Calculate weekly volumes
+  const weekVols = [1,2,3,4,5,6].map(function(s){ return calcWeekVolume(s); });
+  const totalVol = weekVols.reduce(function(a,b){ return a+b; }, 0);
+  const maxVol = Math.max.apply(null, weekVols.concat([1]));
+
+  document.getElementById('loads-summary').innerHTML =
+    '<div class="loads-summary-card">' +
+      '<div class="loads-summary-num">' + totalRegistros + '</div>' +
+      '<div class="loads-summary-label">Registros guardados</div>' +
+    '</div>' +
+    '<div class="loads-summary-card">' +
+      '<div class="loads-summary-num">' + exercisesWithData + '</div>' +
+      '<div class="loads-summary-label">Ejercicios con carga</div>' +
+    '</div>' +
+    '<div class="loads-summary-card">' +
+      '<div class="loads-summary-num">' + (maxLoad > 0 ? maxLoad+' lb' : '—') + '</div>' +
+      '<div class="loads-summary-label">Carga máxima registrada</div>' +
+    '</div>' +
+    '<div class="loads-summary-card">' +
+      '<div class="loads-summary-num">' + (totalVol > 0 ? totalVol.toLocaleString()+' lb' : '—') + '</div>' +
+      '<div class="loads-summary-label">Volumen total acumulado</div>' +
+    '</div>';
+
+  // Weekly volume chart
+  const volSection = document.getElementById('loads-volume-section');
+  if(volSection) {
+    const barsHtml = weekVols.map(function(vol, i) {
+      const sem = i + 1;
+      const ph = PHASE_INFO[sem];
+      const pct = maxVol > 0 ? Math.max(4, Math.round((vol / maxVol) * 100)) : 4;
+      return '<div class="volume-week-card">' +
+        '<div class="volume-week-label" style="color:' + ph.color + '">S' + sem + '</div>' +
+        '<div class="volume-week-bar-wrap">' +
+          '<div class="volume-week-bar" style="height:' + pct + '%;background:' + ph.color + ';opacity:.85;"></div>' +
+        '</div>' +
+        '<div class="volume-week-num">' + (vol > 0 ? (vol >= 1000 ? (vol/1000).toFixed(1)+'k' : vol) : '—') + '</div>' +
+        '<div class="volume-week-sub">lb totales</div>' +
+      '</div>';
+    }).join('');
+    volSection.innerHTML = barsHtml;
+  }
+
+  // Exercise picker — only non-mobility exercises with data
+  const exercisesAll = [...new Set(DATA.map(r=>r[3]))];
+  const exercisesWithLoads = exercisesAll.filter(ex => entries.some(e=>e.ejercicio===ex));
+  if(!loadsSelExercise && exercisesWithLoads.length>0) loadsSelExercise = exercisesWithLoads[0];
+
+  const picker = document.getElementById('loads-ex-picker');
+  if(exercisesWithLoads.length === 0){
+    picker.innerHTML = '<span style="font-size:13px;color:var(--muted);">Aún no hay cargas registradas. Ve a Entrenamiento y empieza a ingresar tus cargas.</span>';
+  } else {
+    picker.innerHTML = exercisesWithLoads.map(ex =>
+      `<button class="ex-pick-btn ${loadsSelExercise===ex?'active':''}" onclick="selectExercise('${ex.replace(/'/g,"\\'")}',this)">${ex}</button>`
+    ).join('');
+  }
+
+  renderLoadChart(entries);
+
+  const dayNames = {1:'D1 · Pecho/Hombro',2:'D2 · Piernas',3:'D3 · Espalda'};
+  document.getElementById('loads-day-filters').innerHTML =
+    `<button class="filter-btn ${loadsFilterDay==='all'?'active':''}" style="padding:5px 14px;font-size:12px;border-radius:20px;" onclick="setLoadsDay('all',this)">Todos</button>` +
+    [1,2,3].map(d=>`<button class="filter-btn ${loadsFilterDay===d?'active':''}" style="padding:5px 14px;font-size:12px;border-radius:20px;" onclick="setLoadsDay(${d},this)">${dayNames[d]}</button>`).join('');
+
+  renderLoadsTable(entries);
+}
+
+function selectExercise(ex, el){
+  loadsSelExercise = ex;
+  document.querySelectorAll('.ex-pick-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderLoadChart(Object.values(getAllLoads()));
+}
+
+function setLoadsDay(d, el){
+  loadsFilterDay = d;
+  document.querySelectorAll('#loads-day-filters .filter-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderLoadsTable(Object.values(getAllLoads()));
+}
+
+function renderLoadChart(entries){
+  const wrap = document.getElementById('loads-chart-wrap');
+  if(!loadsSelExercise){
+    wrap.innerHTML = '<p style="color:var(--muted);font-size:13px;padding:20px;">Selecciona un ejercicio para ver su progresión.</p>';
+    return;
+  }
+  const exEntries = entries
+    .filter(e=>e.ejercicio===loadsSelExercise)
+    .sort((a,b)=>a.sem-b.sem || a.dia-b.dia);
+
+  if(exEntries.length===0){
+    wrap.innerHTML = `<div class="no-loads-msg"><div class="no-loads-icon">📊</div><p>No hay cargas registradas para <strong>${loadsSelExercise}</strong> aún.</p></div>`;
+    return;
+  }
+
+  const maxLb = Math.max(...exEntries.map(e=>e.lb));
+  const minLb = Math.min(...exEntries.map(e=>e.lb));
+  const byWeek = {};
+  exEntries.forEach(e=>{ byWeek[e.sem] = e.lb; });
+
+  const barsHtml = [1,2,3,4,5,6].map(sem => {
+    const val = byWeek[sem];
+    const ph = PHASE_INFO[sem];
+    const color = PHASE_COLORS_MC[sem] || 'var(--accent)';
+    const pct = val ? Math.round(((val - (minLb*0.8)) / (maxLb * 1.1 - minLb*0.8)) * 100) : 0;
+    const safePct = Math.max(4, Math.min(100, pct));
+    const trend = (() => {
+      if(!val) return '';
+      const prevSems = [1,2,3,4,5,6].filter(s=>s<sem&&byWeek[s]);
+      if(!prevSems.length) return 'same';
+      const prev = byWeek[prevSems[prevSems.length-1]];
+      if(val > prev) return 'up';
+      if(val < prev) return 'down';
+      return 'same';
+    })();
+    const phaseName = ph ? ph.label.split(' ')[0] : '—';
+    return `
+      <div class="load-bar-row">
+        <span class="load-bar-label">S${sem} · ${phaseName}</span>
+        <div class="load-bar-track">
+          ${val ? `<div class="load-bar-fill" style="width:${safePct}%;background:${color};">${val} lb</div>` : ''}
+        </div>
+        <span class="load-bar-val ${val?trend:'empty'}">${val ? val+' lb' : '—'}</span>
+      </div>`;
+  }).join('');
+
+  const weeks = Object.keys(byWeek).map(Number).sort();
+  let deltaText = '';
+  if(weeks.length >= 2){
+    const first = byWeek[weeks[0]];
+    const last  = byWeek[weeks[weeks.length-1]];
+    const delta = (last - first).toFixed(1);
+    const sign  = delta > 0 ? '+' : '';
+    deltaText = `<span style="font-size:13px;color:var(--muted);">Progresión total: <strong style="color:${delta>0?'var(--success)':delta<0?'var(--danger)':'var(--muted)'}">${sign}${delta} lb</strong> (S${weeks[0]} → S${weeks[weeks.length-1]})</span>`;
+  }
+
+  wrap.innerHTML = `
+    <div class="loads-chart-title">${loadsSelExercise}</div>
+    <div class="loads-chart-sub">${deltaText || 'S' + weeks[0]}</div>
+    <div class="loads-bars">${barsHtml}</div>
+  `;
+}
+
+function renderLoadsTable(entries){
+  const filtered = entries.filter(e => loadsFilterDay==='all' || e.dia===loadsFilterDay);
+  const sorted = [...filtered].sort((a,b)=> a.sem-b.sem || a.dia-b.dia || a.ejercicio.localeCompare(b.ejercicio));
+
+  const wrap = document.getElementById('loads-full-table');
+  if(sorted.length===0){
+    wrap.innerHTML = `<div class="no-loads-msg"><div class="no-loads-icon">🏋️</div>
+      <p>Aún no hay cargas registradas.<br><strong>Ve a Entrenamiento</strong>, selecciona semana y día, e ingresa tus cargas. Se guardan aquí automáticamente.</p>
+    </div>`;
+    return;
+  }
+
+  const cols = '60px 60px 1fr 140px 80px';
+  const header = `<div class="loads-table-header" style="grid-template-columns:${cols};">
+    <span>Sem.</span><span>Día</span><span>Ejercicio</span><span>Grupo</span><span style="text-align:right;">Carga</span>
+  </div>`;
+
+  const dayNames = {1:'Pecho/Hombro',2:'Piernas',3:'Espalda'};
+  let lastSemDia = null;
+  const rows = sorted.map(e => {
+    const key = `${e.sem}-${e.dia}`;
+    const isNew = key !== lastSemDia;
+    lastSemDia = key;
+    const ph = PHASE_INFO[e.sem];
+    const color = PHASE_COLORS_MC[e.sem] || 'var(--accent)';
+    const dataRow = DATA.find(r=>r[0]===e.sem && r[1]===e.dia && r[3]===e.ejercicio);
+    const grupo = dataRow ? dataRow[2] : '';
+    const mc = MUSCLE_COLORS[grupo] || {bg:'rgba(158,142,126,.1)',c:'var(--muted)'};
+    const sep = isNew ? `<div class="loads-table-sep">S${e.sem} · ${ph?ph.label:'—'} — Día ${e.dia} · ${dayNames[e.dia]||''}</div>` : '';
+    return sep + `<div class="loads-table-row" style="grid-template-columns:${cols};">
+      <span style="font-family:monospace;font-size:12px;color:${color};font-weight:600;">S${e.sem}</span>
+      <span style="font-family:monospace;font-size:12px;color:var(--muted);">D${e.dia}</span>
+      <span style="font-weight:500;font-size:13px;">${e.ejercicio}</span>
+      <span><span style="background:${mc.bg};color:${mc.c};padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600;">${grupo}</span></span>
+      <span style="font-family:monospace;font-size:14px;font-weight:600;color:var(--accent);text-align:right;">${e.lb} lb</span>
+    </div>`;
+  }).join('');
+
+  wrap.innerHTML = header + rows;
+}
+
+// ── TRACKING STORAGE ──────────────────────────────────────────
+const TK_KEY = 'ham_m2_tracking';
+function getAllTracking(){ try { return JSON.parse(localStorage.getItem(TK_KEY)||'{}'); } catch(e){ return {}; } }
+function setAllTracking(obj){ try { localStorage.setItem(TK_KEY, JSON.stringify(obj)); } catch(e){} }
+function getTrackingItem(k){ return getAllTracking()[k] || null; }
+function setTrackingItem(k, v){ const all = getAllTracking(); all[k]=v; setAllTracking(all); }
+function removeTrackingItem(k){ const all = getAllTracking(); delete all[k]; setAllTracking(all); }
+
+// ── DAY COMPLETE ──────────────────────────────────────────────
+function toggleDayComplete(sem, dia){
+  const k = `done_s${sem}_d${dia}`;
+  if(getTrackingItem(k)){
+    removeTrackingItem(k);
+    removeTrackingItem(k+'-ts');
+  } else {
+    setTrackingItem(k, true);
+    setTrackingItem(k+'-ts', Date.now());
+  }
+  renderWorkout();
+  if(document.getElementById('page-tracking').classList.contains('active')) renderTracking();
+}
+
+// ── SENTIMENT ─────────────────────────────────────────────────
+let selEmoji = null, selRpeFeel = null;
+function selectEmoji(e, el){
+  if(selEmoji === e){
+    // Deselect if already selected
+    selEmoji = null;
+    document.querySelectorAll('.emoji-btn').forEach(b=>b.classList.remove('selected'));
+  } else {
+    selEmoji = e;
+    document.querySelectorAll('.emoji-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+}
+function selectRpeFeel(r, el){
+  if(selRpeFeel == r){
+    // Deselect if already selected
+    selRpeFeel = null;
+    document.querySelectorAll('.rpe-feel-btn').forEach(b=>b.classList.remove('selected'));
+  } else {
+    selRpeFeel = r;
+    document.querySelectorAll('.rpe-feel-btn').forEach(b=>b.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+}
+function deleteFeel(sem, dia){
+  showConfirm(
+    '¿Borrar sensación?',
+    'Se eliminará el registro de cómo te sentiste en S' + sem + ' · Día ' + dia + '.',
+    function(){
+      removeTrackingItem('feel_s'+sem+'_d'+dia);
+      selEmoji = null;
+      selRpeFeel = null;
+      renderWorkout();
+      if(document.getElementById('page-tracking').classList.contains('active')) renderTracking();
+    }
+  );
+}
+
+function saveFeel(sem, dia){
+  const noteEl = document.getElementById('feel-note-input');
+  const nota = noteEl ? noteEl.value : '';
+  const k = `feel_s${sem}_d${dia}`;
+  if(!selEmoji && !selRpeFeel && !nota.trim()) return;
+  const data = { emoji: selEmoji, rpe: selRpeFeel, nota: nota.trim(), ts: Date.now() };
+  setTrackingItem(k, data);
+  selEmoji = null; selRpeFeel = null;
+  const btn = document.querySelector('.save-feel-btn');
+  if(btn){ btn.textContent = '✓ Guardado'; btn.style.background='var(--success)'; btn.style.color='#000'; setTimeout(()=>renderWorkout(),900); }
+  if(document.getElementById('page-tracking').classList.contains('active')) renderTracking();
+}
+
+// ── EXERCISE INFO MODAL ───────────────────────────────────────
+function openExModal(elOrName){
+  const name = (typeof elOrName === 'string') ? elOrName : elOrName.dataset.ex;
+  const info = EXERCISE_INFO[name];
+  if(!info) return;
+  document.getElementById('modal-ex-name').textContent = name;
+  document.getElementById('modal-ex-objetivo').textContent = info.objetivo;
+  document.getElementById('modal-ex-prep').textContent = info.preparacion;
+  document.getElementById('modal-ex-exec').textContent = info.ejecucion;
+  document.getElementById('modal-ex-cues').textContent = info.cues;
+  document.getElementById('modal-ex-errores').textContent = '⚠ ' + info.errores;
+  document.getElementById('modal-ex-seg').textContent = '🛡 ' + info.seguridad;
+  document.getElementById('ex-info-modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeExModal(event){
+  if(event && event.target !== document.getElementById('ex-info-modal')) return;
+  document.getElementById('ex-info-modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeExModal(null); });
+
+// ── CONFIRM CLEAR TRACKING ────────────────────────────────────
+function confirmClearTracking(){
+  showConfirm(
+    '¿Borrar seguimiento?',
+    'Se eliminarán todos los días completados y sensaciones registradas. Esta acción no se puede deshacer.',
+    function(){
+      localStorage.removeItem(TK_KEY);
+      renderTracking();
+    }
+  );
+}
+
+// ── RENDER TRACKING PAGE ──────────────────────────────────────
+function renderTracking(){
+  const all = getAllTracking();
+  const doneKeys = Object.keys(all).filter(function(k){ return k.startsWith('done_s') && !k.endsWith('-ts'); });
+  const feelKeys = Object.keys(all).filter(function(k){ return k.startsWith('feel_'); });
+
+  const totalSessions = 18; // 6 semanas x 3 dias (D1 Pecho, D2 Lower, D3 Espalda)
+  const completed = doneKeys.length;
+  const pct = Math.round((completed / totalSessions) * 100);
+
+  const rpeEntries = feelKeys.filter(function(k){ return all[k] && all[k].rpe; });
+  const avgRpe = rpeEntries.length
+    ? (rpeEntries.reduce(function(acc,k){ return acc + all[k].rpe; }, 0) / rpeEntries.length).toFixed(1)
+    : '—';
+
+  // Weekly completion
+  const weekDone = [1,2,3,4,5,6].map(function(s){
+    return [1,2,3].filter(function(d){ return !!all['done_s'+s+'_d'+d]; }).length;
+  });
+
+  // Summary cards
+  document.getElementById('tracking-summary').innerHTML =
+    '<div class="tracking-card">' +
+      '<div class="t-num">' + completed + '</div>' +
+      '<div class="t-label">Sesiones completadas</div>' +
+      '<div class="t-sub">de ' + totalSessions + ' programadas</div>' +
+    '</div>' +
+    '<div class="tracking-card">' +
+      '<div class="t-num">' + pct + '%</div>' +
+      '<div class="t-label">Adherencia total</div>' +
+      '<div class="t-sub">' + (pct >= 80 ? '🔥 Excelente' : pct >= 60 ? '💪 Buena' : '📈 Sigue adelante') + '</div>' +
+    '</div>' +
+    '<div class="tracking-card">' +
+      '<div class="t-num">' + avgRpe + '</div>' +
+      '<div class="t-label">RPE promedio</div>' +
+      '<div class="t-sub">Percepción del esfuerzo</div>' +
+    '</div>';
+
+  // ── Progress bars ────────────────────────────────────
+  const pbWrap = document.getElementById('tracking-progress-bars');
+  if(pbWrap) {
+    // Current week (first incomplete week)
+    let currentWeek = 6;
+    for(let s = 1; s <= 6; s++) {
+      if(weekDone[s-1] < 3) { currentWeek = s; break; }
+    }
+    const weekCompleted = weekDone[currentWeek-1];
+    const weekPct = Math.round((weekCompleted / 3) * 100);
+    const mesoPct = pct;
+    const ph = PHASE_INFO[currentWeek];
+
+    pbWrap.innerHTML =
+      // Semana actual
+      '<div class="progress-bar-wrap">' +
+        '<div class="progress-bar-label">' +
+          '<span class="progress-bar-title">Semana ' + currentWeek + ' — ' + ph.label + '</span>' +
+          '<span class="progress-bar-pct">' + weekPct + '%</span>' +
+        '</div>' +
+        '<div class="progress-bar-track">' +
+          '<div class="progress-bar-fill" style="width:' + weekPct + '%;background:' + ph.color + ';"></div>' +
+        '</div>' +
+        '<div style="font-size:11px;color:var(--muted);margin-top:6px;">' + weekCompleted + ' de 3 sesiones completadas esta semana</div>' +
+      '</div>' +
+
+      // Mesociclo completo
+      '<div class="progress-bar-wrap">' +
+        '<div class="progress-bar-label">' +
+          '<span class="progress-bar-title">Mesociclo 2 — Progreso total</span>' +
+          '<span class="progress-bar-pct">' + mesoPct + '%</span>' +
+        '</div>' +
+        '<div class="progress-bar-track">' +
+          '<div class="progress-bar-fill" style="width:' + mesoPct + '%;background:linear-gradient(90deg,#34d48a,#3b8bff,#BFFF00,#ff6b9d);"></div>' +
+        '</div>' +
+        '<div style="font-size:11px;color:var(--muted);margin-top:6px;">' + completed + ' de ' + totalSessions + ' sesiones completadas</div>' +
+      '</div>' +
+
+      // Por semana mini bars
+      '<div style="margin-top:20px;">' +
+        '<div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;font-weight:700;">Completado por semana</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;">' +
+        [1,2,3,4,5,6].map(function(s) {
+          const done = weekDone[s-1];
+          const p = Math.round((done/3)*100);
+          const col = PHASE_INFO[s].color;
+          return '<div style="text-align:center;">' +
+            '<div style="font-size:9px;color:' + col + ';letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;font-weight:700;">S' + s + '</div>' +
+            '<div style="height:60px;background:var(--surface2);border-radius:6px;overflow:hidden;border:1px solid var(--border);display:flex;align-items:flex-end;">' +
+              '<div style="width:100%;background:' + col + ';height:' + Math.max(p,4) + '%;opacity:.85;border-radius:4px;transition:height .4s;"></div>' +
+            '</div>' +
+            '<div style="font-size:11px;color:var(--muted);margin-top:4px;">' + done + '/3</div>' +
+          '</div>';
+        }).join('') +
+        '</div>' +
+      '</div>';
+  }
+
+  // ── Calendar ─────────────────────────────────────────
+  const calHTML = [1,2,3,4,5,6].map(function(sem) {
+    const ph = PHASE_INFO[sem];
+    const days = [1,2,3].map(function(dia) {
+      const done = !!all['done_s'+sem+'_d'+dia];
+      const labels = {1:'D1',2:'D2',3:'D3'};
+      const dlbl2 = done ? '' : '<span style="font-size:9px;">D'+dia+'</span>';
+      return '<div class="cal-day ' + (done?'done':'') + '">' + dlbl2 + '</div>';
+    }).join('');
+    return '<div class="cal-week">' +
+      '<div class="cal-week-label" style="color:'+ph.color+'">S'+sem+'</div>' +
+      '<div class="cal-days">'+days+'</div>' +
+      '<div style="font-size:9px;color:var(--muted);text-align:center;margin-top:8px;line-height:1.4;">'+ph.label.split(' ')[0]+'</div>' +
+    '</div>';
+  }).join('');
+  document.getElementById('tracking-calendar').innerHTML = calHTML;
+
+  // ── Feel history ─────────────────────────────────────
+  const dayNames = {1:'Pecho/Hombro',2:'Piernas',3:'Espalda'};
+  const feelEntries = feelKeys
+    .map(function(k) {
+      const m = k.match(/feel_s(\d+)_d(\d+)/);
+      return m ? Object.assign({}, all[k], {sem:+m[1], dia:+m[2]}) : null;
+    })
+    .filter(Boolean)
+    .sort(function(a,b){ return b.ts - a.ts; });
+
+  const feelWrap = document.getElementById('feel-history');
+  if(!feelEntries.length){
+    feelWrap.innerHTML = '<div style="padding:40px;text-align:center;color:var(--muted);font-size:13px;">Aún no hay registros de sensaciones.<br>Ve a Entrenamiento y registra cómo te sentiste.</div>';
+  } else {
+    const cols = '70px 50px 1fr 60px 80px';
+    feelWrap.innerHTML =
+      '<div class="feel-history-header" style="grid-template-columns:'+cols+';">' +
+        '<span>Sem.</span><span>Día</span><span>Notas</span><span>RPE</span><span>Fecha</span>' +
+      '</div>' +
+      feelEntries.map(function(e) {
+        return '<div class="feel-history-row" style="grid-template-columns:'+cols+';">' +
+          '<span style="font-family:monospace;font-size:12px;color:'+PHASE_INFO[e.sem].color+'">S'+e.sem+' · D'+e.dia+'</span>' +
+          '<span style="font-size:22px;">'+(e.emoji||'—')+'</span>' +
+          '<span style="font-size:12px;color:var(--muted);">'+(e.nota||'—')+'</span>' +
+          '<span style="font-family:monospace;font-size:13px;color:var(--accent);">'+(e.rpe||'—')+'</span>' +
+          '<span style="font-size:11px;color:var(--muted);">'+(e.ts?new Date(e.ts).toLocaleDateString('es-ES'):'—')+'</span>' +
+        '</div>';
+      }).join('');
+  }
+}
+
+
+renderRoutine();
+renderWorkout();
+renderMyLoads();
+renderTracking();
+</script>
+
+</body>
+</html>
